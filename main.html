@@ -1,0 +1,169 @@
+<html lang="en">
+    <link rel="stylesheet" href="src/style.css" />
+    <link rel="stylesheet" href="out/script.css" />
+    <script>
+        document.documentElement.classList.toggle('wa-dark', true);
+    </script>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Palette Creator</title>
+    </head>
+    <body>
+        <div id="mainDiv">
+            <div id="canvasDiv">
+                <img src="src/instructions.png" alt="" id="instructions">
+            </div>
+
+            <div id="paletteCreatorWidget">
+                <wa-tab-group>
+                    <wa-tab panel="palette">Palette</wa-tab>
+                    <wa-tab panel="effectColors">Effect Colors</wa-tab>
+
+                    <wa-tab-panel name="palette" class="tabPanel">
+                        <div>
+                            <wa-tab-group id="paletteTab">
+                                <wa-tab panel="normal">Normal</wa-tab>
+                                <wa-tab panel="rain">Rain</wa-tab>
+                            </wa-tab-group>
+                        </div>
+                        <div class="rowDiv rowSections">
+                            <div class="sectionDiv">
+                                <p class="sectionP">Color</p>
+                                <div class="rowDiv">
+                                    <p>Sky</p>
+                                    <wa-color-picker id="sky_colorPicker" size="xs" value="adb3be"></wa-color-picker>
+                                </div>
+
+                                <div class="rowDiv">
+                                    <p>Fog</p>
+                                    <wa-color-picker id="fog_colorPicker" size="xs" value="a5acb8"></wa-color-picker>
+                                </div>
+                            </div>
+                            <div class="sectionDiv">
+                                <div class="rowDiv">
+                                    <p class="sectionP">Unlit</p>
+                                </div>
+
+                                <p>Up Colors</p>
+
+                                <div class="rowDiv">
+                                    <wa-color-picker id="up1_colorPicker" size="xs" value="312839"></wa-color-picker>
+                                    <wa-color-picker id="up2_colorPicker" size="xs" value="4f485a"></wa-color-picker>
+                                    <wa-color-picker id="up3_colorPicker" size="xs" value="575063"></wa-color-picker>
+                                    <wa-color-picker id="up4_colorPicker" size="xs" value="666472"></wa-color-picker>
+                                </div>
+
+                                <p>Middle Colors</p>
+
+                                <div class="rowDiv">
+                                    <wa-color-picker id="middle1_colorPicker" size="xs" value="17081c"></wa-color-picker>
+                                    <wa-color-picker id="middle2_colorPicker" size="xs" value="3b3245"></wa-color-picker>
+                                    <wa-color-picker id="middle3_colorPicker" size="xs" value="484054"></wa-color-picker>
+                                    <wa-color-picker id="middle4_colorPicker" size="xs" value="666472"></wa-color-picker>
+                                </div>
+
+                                <p>Down Colors</p>
+
+                                <div class="rowDiv">
+                                    <wa-color-picker id="down1_colorPicker" size="xs" value="17081c"></wa-color-picker>
+                                    <wa-color-picker id="down2_colorPicker" size="xs" value="3b3245"></wa-color-picker>
+                                    <wa-color-picker id="down3_colorPicker" size="xs" value="484054"></wa-color-picker>
+                                    <wa-color-picker id="down4_colorPicker" size="xs" value="666472"></wa-color-picker>
+                                </div>
+                            </div>
+                            <div class="sectionDiv">
+                                <div class="rowDiv">
+                                    <p class="sectionP">Lit</p>
+                                    <wa-switch id="litSwitch" checked="true"></wa-switch>
+                                </div>
+                                
+                                <p>Up Colors</p>
+
+                                <div class="rowDiv">
+                                    <wa-color-picker id="upU1_colorPicker" size="xs" value="3a3345"></wa-color-picker>
+                                    <wa-color-picker id="upU2_colorPicker" size="xs" value="8b8d9b"></wa-color-picker>
+                                    <wa-color-picker id="upU3_colorPicker" size="xs" value="a5acb8"></wa-color-picker>
+                                    <wa-color-picker id="upU4_colorPicker" size="xs" value="a5acb8"></wa-color-picker>
+                                </div>
+
+                                <p>Middle Colors</p>
+
+                                <div class="rowDiv">
+                                    <wa-color-picker id="middleU1_colorPicker" size="xs" value="211429"></wa-color-picker>
+                                    <wa-color-picker id="middleU2_colorPicker" size="xs" value="5d5a6a"></wa-color-picker>
+                                    <wa-color-picker id="middleU3_colorPicker" size="xs" value="71717f"></wa-color-picker>
+                                    <wa-color-picker id="middleU4_colorPicker" size="xs" value="a5acb8"></wa-color-picker>
+                                </div>
+
+                                <p>Down Colors</p>
+
+                                <div class="rowDiv">
+                                    <wa-color-picker id="downU1_colorPicker" size="xs" value="17081c"></wa-color-picker>
+                                    <wa-color-picker id="downU2_colorPicker" size="xs" value="3b3245"></wa-color-picker>
+                                    <wa-color-picker id="downU3_colorPicker" size="xs" value="484054"></wa-color-picker>
+                                    <wa-color-picker id="downU4_colorPicker" size="xs" value="666472"></wa-color-picker>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="sectionP">Other</p>
+                            <div class="rowDiv">
+                                <wa-button size="xs" appearance="outlined" id="copyToRainBtn">Copy to Rain</wa-button>
+                            </div>
+                        </div>
+                        <wa-divider></wa-divider>
+                        <div>
+                            <wa-tab-group id="effectsTab">
+                                <wa-tab panel="effects">Effects</wa-tab>
+                                <wa-tab panel="editEffect">Edit Effect</wa-tab>
+
+                                <wa-tab-panel name="effects" class="tabPanel">
+                                    <div>
+                                        <div id="effectsList">
+                                            
+                                        </div>
+                                        <div class="centeredDiv">
+                                            <wa-dropdown id="effectsDropdown">
+                                                <wa-button appearance="plain" slot="trigger" size="xs"><wa-icon name="plus"></wa-icon></wa-button>
+                                                <wa-dropdown-item value="darken" size="xs">Darken</wa-dropdown-item>
+                                                <wa-dropdown-item value="brighten" size="xs">Brighten</wa-dropdown-item>
+                                                <wa-dropdown-item value="contrast" size="xs">Contrast</wa-dropdown-item>
+                                                <wa-dropdown-item value="saturation" size="xs">Saturation</wa-dropdown-item>
+                                                <wa-dropdown-item value="colorMix" size="xs">Color Mix</wa-dropdown-item>
+                                            </wa-dropdown>
+                                        </div>
+                                    </div>
+                                </wa-tab-panel>
+
+                                <wa-tab-panel name="editEffect" class="tabPanel">
+                                    <div id="editEffectDiv">
+
+                                    </div>
+                                </wa-tab-panel>
+                            </wa-tab-group>
+                        </div>
+                        <wa-divider></wa-divider>
+                        <div>
+                            <canvas id="paletteCanvas" class="paletteCanvas"></canvas>
+                        </div>
+                    </wa-tab-panel>
+
+                    <wa-tab-panel name="effectColors" class="tabPanel">
+                        <p class="sectionP">Effect Color A</p>
+                        <div id="effectColorsA">
+                        </div>
+
+                        <p class="sectionP">Effect Color B</p>
+                        <div id="effectColorsB">
+                        </div>
+                    </wa-tab-panel>
+                </wa-tab-group>
+
+                
+            </div>
+            
+        </div>
+    </body>
+    <script src="out/script.js"></script>
+</html>

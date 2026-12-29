@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@awesome.me/webawesome": "^3.16.0",
+    "esbuild": "^0.28.2"
+  },
+  "scripts": {
+    "build": "esbuild src/script.js --bundle --loader:.png=dataurl --outdir=out",
+    "watch": "esbuild src/script.js --bundle --loader:.png=dataurl --outdir=out --watch"
+  }
+}
