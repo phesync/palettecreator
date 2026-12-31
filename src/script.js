@@ -10,6 +10,7 @@ import '@awesome.me/webawesome/dist/components/select/select.js';
 
 import palette0 from "./palette0.png"
 import effectcolors from "./effectcolors.png"
+import noise from './perlin.js'
 
 let app;
 
@@ -19,6 +20,11 @@ const PALETTE_PIXELS = PALETTE_WIDTH * PALETTE_HEIGHT;
 
 const PALETTE_SKY_INDEX = 0;
 const PALETTE_FOG_INDEX = 3;
+const PALETTE_WATER_TOP_INDEX = 12;
+const PALETTE_WATER_BOTTOM_INDEX = 15;
+const PALETTE_WATER_CLOSE_INDEX = 18;
+const PALETTE_WATER_FAR_INDEX = 21;
+const PALETTE_WATER_HIGHLIGHT_INDEX = 24;
 
 async function ImportedImageToBlob(image) {
     return fetch(image).then(function(res) {
@@ -74,6 +80,89 @@ class EffectColorGroup {
     }
 }
 
+class Water {
+    constructor() {
+        this.height = 200;
+        this.amplitude = 5;
+        this.wavelength = 100;
+        this.front = false;
+
+        this.heightCache = [];
+        this.backHeightCache = [];
+        this.highlightCache = [];
+
+        this.ChangeHeight(this.height);
+    }
+
+    ChangeHeight(height) {
+        this.height = height;
+
+        for (let i = 0; i < 1400; i++) {
+            this.heightCache[i] = (Math.sin((i * Math.PI) / this.wavelength) / 2) * this.amplitude + this.height;
+            this.backHeightCache[i] = (Math.sin(((i - 100) * Math.PI) / 200) / 2) * 4 + this.height + 20;
+            this.highlightCache[i] = Math.max((Math.sin((i * Math.PI) / 200) - 0.4) / 0.6, 0);
+        }
+    }
+
+    Sample(x, y) {
+        const height = this.heightCache[x];
+        const backHeight = this.backHeightCache[x];
+        
+        if (y < height) {
+            return 1;
+        } else if (y < backHeight) {
+            const percentage = (y - height) / (backHeight - height);
+
+            return 1 + Math.floor(percentage * 29);
+        } else {
+            return 0;
+        }
+    }
+
+    SampleHighlight(x) {
+        return this.highlightCache[x];
+    }
+}
+
+class Grime {
+    constructor() {
+        this.width = 800;
+        this.height = 1000;
+        this.frequency = 0.015;
+        this.intensity = 0.5;
+
+        this.data = new Float32Array(this.width * this.height);
+
+        for (let x = 0; x < this.width; x++) {
+            for (let y = 0; y < this.height; y++) {
+                const index = x + y * this.width;
+
+                const xCoord = x * this.frequency;
+                const yCoord = y * this.frequency;
+                
+                const noiseValue = (noise.noise.simplex2(
+                    xCoord + noise.noise.simplex2(xCoord, yCoord),
+                    yCoord + noise.noise.simplex2(xCoord, yCoord)
+                )+ 1) / 2;
+
+                const value = Math.max(Math.min(noiseValue * 1.2, 1) - 0.1, 0);
+
+                this.data[index] = value;
+            }
+        }
+    }
+
+    // 0 - 1
+    Sample(x, y) {
+        const pixelX = Math.floor(x * this.width);
+        const pixelY = Math.floor(y * this.height);
+
+        const index = pixelX + pixelY * this.width;
+        
+        return this.data[index];
+    }
+}
+
 class RoomTexture {
     constructor(canvas, palette) {
         this.canvas = canvas;
@@ -86,6 +175,8 @@ class RoomTexture {
 
         this.effectColorA = null;
         this.effectColorB = null;
+        this.water = null;
+        this.grime = null;
     }
 
     SetEffectColorA(effectColor) {
@@ -110,9 +201,18 @@ class RoomTexture {
         const starting_row = this.rainMode ? 15 : 7;
 
         const indexOffset = this.rainMode ? (32 * 8) * 3 : 0;
+
         const palette_sky_i = indexOffset; 
         const palette_fog_i = 3 + indexOffset;
         const palette_shortcut_i = 30 + indexOffset;
+        const palette_water_top_i = 12 + indexOffset;
+        const palette_water_bottom_i = 15 + indexOffset;
+        const palette_water_close_i = 18 + indexOffset;
+        const palette_water_far_i = 21 + indexOffset;
+        const palette_water_highlight_i = 24 + indexOffset;
+        const palette_grime_i = PALETTE_WIDTH * 3 + indexOffset;
+
+        const fog_intensity = (255 - palette[27 + indexOffset]) / 255;
 
         for (let x = 0; x < width; x++) {
             for (let y = 0; y < height; y++) {
@@ -120,11 +220,55 @@ class RoomTexture {
 
                 dest[pixel_i + 3] = 255;
 
+                /*if (this.grime == null) continue;
+
+                const grime = this.grime.Sample(x / width, y / width) * 255;
+
+                dest[pixel_i] = grime;
+                dest[pixel_i + 1] = grime;
+                dest[pixel_i + 2] = grime;
+
+                continue;*/
+
                 const red = source[pixel_i];
                 const green = source[pixel_i + 1];
                 const blue = source[pixel_i + 2];
 
-                if (red == 255 && green == 255 && blue == 255) {
+                const isSky = red == 255 && green == 255 && blue == 255;
+                const waterSample = this.water != null ? this.water.Sample(x, height - y) : 0;
+                const waterDepth = this.water != null ? waterSample - 1 + (this.water.front ? -4 : 0) : 0;
+
+                const depth = (red - 1) % 30;
+
+                // Water surface
+                if (waterSample > 1 && (depth > waterDepth || isSky)) {
+                    const weight = (waterSample - 1) / 29;
+
+                    dest[pixel_i] = InterpolateLinear(palette[palette_water_close_i], palette[palette_water_far_i], weight);
+                    dest[pixel_i + 1] = InterpolateLinear(palette[palette_water_close_i + 1], palette[palette_water_far_i + 1], weight);
+                    dest[pixel_i + 2] = InterpolateLinear(palette[palette_water_close_i + 2], palette[palette_water_far_i + 2], weight);
+
+                    const highlight = this.water.SampleHighlight(x);
+
+                    const highlightIntensity = InterpolateLinear(0.5, 1 - fog_intensity, weight);
+                    const highlightWeight = highlight * highlightIntensity;
+
+                    dest[pixel_i] = InterpolateLinear(dest[pixel_i], palette[palette_water_highlight_i], highlightWeight);
+                    dest[pixel_i + 1] = InterpolateLinear(dest[pixel_i + 1], palette[palette_water_highlight_i + 1], highlightWeight);
+                    dest[pixel_i + 2] = InterpolateLinear(dest[pixel_i + 2], palette[palette_water_highlight_i + 2], highlightWeight);
+
+                    continue;
+                }
+
+                if (waterSample == 1 && isSky) {
+                    dest[pixel_i] = palette[palette_water_top_i];
+                    dest[pixel_i + 1] = palette[palette_water_top_i + 1];
+                    dest[pixel_i + 2] = palette[palette_water_top_i + 2];
+
+                    continue;
+                }
+
+                if (isSky) {
                     dest[pixel_i] = palette[palette_sky_i];
                     dest[pixel_i + 1] = palette[palette_sky_i + 1];
                     dest[pixel_i + 2] = palette[palette_sky_i + 2];
@@ -132,16 +276,27 @@ class RoomTexture {
                     continue;
                 }
 
-                const depth = (red - 1) % 30;
+                if (waterSample == 1 && depth > waterDepth) {
+                    const weight = depth / 29;
+                    
+                    dest[pixel_i] = InterpolateLinear(palette[palette_water_bottom_i], palette[palette_water_top_i], weight);
+                    dest[pixel_i + 1] = InterpolateLinear(palette[palette_water_bottom_i + 1], palette[palette_water_top_i + 1], weight);
+                    dest[pixel_i + 2] = InterpolateLinear(palette[palette_water_bottom_i + 2], palette[palette_water_top_i + 2], weight);
+
+                    continue;
+                }
+
                 const shade = Math.floor((red - 1) / 30);
-                const fog_intensity = (depth / 29) * (175.0 / 255.0);
+                const fog_weight = (depth / 29) * fog_intensity;
 
                 let palette_i;
 
                 if (green == 8) {
                     palette_i = palette_shortcut_i;
                 } else {
-                    palette_i = (depth + (starting_row - shade) * PALETTE_WIDTH) * 3;
+                    const targetShade = this.rainMode && shade > 2 ? shade - 3 : shade;
+
+                    palette_i = (depth + (starting_row - targetShade) * PALETTE_WIDTH) * 3;
                 }
 
                 let r = palette[palette_i];
@@ -159,11 +314,25 @@ class RoomTexture {
                     r = InterpolateLinear(r, effectR, blue / 255);
                     g = InterpolateLinear(g, effectG, blue / 255);
                     b = InterpolateLinear(b, effectB, blue / 255);
+                } else if (green == 3) {
+                    r = InterpolateLinear(r, 255, blue / 255);
+                    g = InterpolateLinear(g, 255, blue / 255);
+                    b = InterpolateLinear(b, 255, blue / 255);
+                } else if (green == 4 && this.grime != null) {
+                    const grime = (this.grime.Sample(x / width, y / height) + depth / 8) % 1;
+
+                    const grimeIntensity = 0.2 * this.grime.intensity;
+
+                    const grimePaletteIndex = palette_grime_i + (Math.floor(grime * 32) * 3);
+
+                    r = InterpolateLinear(r, palette[grimePaletteIndex], grimeIntensity);
+                    g = InterpolateLinear(g, palette[grimePaletteIndex + 1], grimeIntensity);
+                    b = InterpolateLinear(b, palette[grimePaletteIndex + 2], grimeIntensity);
                 }
 
-                dest[pixel_i] = InterpolateLinear(r, palette[palette_fog_i], fog_intensity);
-                dest[pixel_i + 1] = InterpolateLinear(g, palette[palette_fog_i + 1], fog_intensity);
-                dest[pixel_i + 2] = InterpolateLinear(b, palette[palette_fog_i + 2], fog_intensity);
+                dest[pixel_i] = InterpolateLinear(r, palette[palette_fog_i], fog_weight);
+                dest[pixel_i + 1] = InterpolateLinear(g, palette[palette_fog_i + 1], fog_weight);
+                dest[pixel_i + 2] = InterpolateLinear(b, palette[palette_fog_i + 2], fog_weight);
             }
         }
 
@@ -237,13 +406,47 @@ class Palette {
 
         this.changed = true;
     }
+
+    GetColorAtIndex(index) {
+        return [this.data[index], this.data[index + 1], this.data[index + 2]];
+    }
+
+    PredictRowIntoArray(offset, intoArray) {
+        intoArray[0] = [this.data[offset], this.data[offset + 1], this.data[offset + 2]];
+        intoArray[1] = [this.data[offset + 30], this.data[offset + 31], this.data[offset + 32]];
+        intoArray[2] = [this.data[offset + 54], this.data[offset + 55], this.data[offset + 56]];
+        intoArray[3] = [this.data[offset + 78], this.data[offset + 79], this.data[offset + 80]];
+    }
 }
 
 class ColorUI {
     constructor(name, eventCallback) {
         this.colorUI = document.querySelector("#" + name + "_colorPicker");
+        this.isMousedown = false;
 
         this.colorUI.addEventListener("input", eventCallback);
+
+        this.colorUI.addEventListener("mousedown", () => {
+            this.isMousedown = true;
+        })
+
+        this.colorUI.addEventListener("mouseup", () => {
+            this.isMousedown = false;
+        })
+
+        this.colorUI.addEventListener("mouseenter", () => {
+            app.hoveringColorUI = this;
+        })
+
+        this.colorUI.addEventListener("mouseleave", () => {
+            app.hoveringColorUI = null;
+
+            if (this.isMousedown) {
+                app.OnColorUIDragging(this);
+            }
+
+            this.isMousedown = false;
+        })
     }
 
     SetRGBValue(rgb) {
@@ -256,10 +459,10 @@ class ColorUI {
 }
 
 class ColorUIsRow {
-    constructor(name, eventCallback) {
+    constructor(name, eventCallback, count = 4) {
         this.colorUIs = [];
 
-        for (let i = 1; i <= 4; i++) {
+        for (let i = 1; i <= count; i++) {
             this.colorUIs.push(new ColorUI(name + i, eventCallback));
         }
     }
@@ -299,6 +502,18 @@ class PaletteInputs {
         this.upLitColorUIs = new ColorUIsRow("upU", OnPaletteInputChanged);
         this.middleLitColorUIs = new ColorUIsRow("middleU", OnPaletteInputChanged);
         this.downLitColorUIs = new ColorUIsRow("downU", OnPaletteInputChanged);
+
+        this.waterTopColorUI = new ColorUI("waterTop", OnPaletteInputChanged);
+        this.waterBottomColorUI = new ColorUI("waterBottom", OnPaletteInputChanged);
+        this.waterCloseColorUI = new ColorUI("waterClose", OnPaletteInputChanged);
+        this.waterFarColorUI = new ColorUI("waterFar", OnPaletteInputChanged);
+        this.waterHighlightColorUI = new ColorUI("waterHighlight", OnPaletteInputChanged);
+
+        this.grimeColorUIs = new ColorUIsRow("grime", OnPaletteInputChanged, 7);
+        
+        this.fogIntensityUI = document.querySelector("#fogIntensity");
+
+        this.fogIntensityUI.addEventListener("input", OnPaletteInputChanged);
     }
 
     ReadIntoData(paletteData) {
@@ -312,6 +527,15 @@ class PaletteInputs {
         paletteData.upLitColors = this.upLitColorUIs.GetRGBValues();
         paletteData.middleLitColors = this.middleLitColorUIs.GetRGBValues();
         paletteData.downLitColors = this.downLitColorUIs.GetRGBValues();
+
+        paletteData.waterTopColor = this.waterTopColorUI.GetRGBValue();
+        paletteData.waterBottomColor = this.waterBottomColorUI.GetRGBValue();
+        paletteData.waterCloseColor = this.waterCloseColorUI.GetRGBValue();
+        paletteData.waterFarColor = this.waterFarColorUI.GetRGBValue();
+        paletteData.waterHighlightColor = this.waterHighlightColorUI.GetRGBValue();
+
+        paletteData.grimeColors = this.grimeColorUIs.GetRGBValues();
+        paletteData.fogIntensity = this.fogIntensityUI.value;
     }
 
     ReadFromData(paletteData) {
@@ -325,6 +549,15 @@ class PaletteInputs {
         this.upLitColorUIs.SetRGBValues(paletteData.upLitColors);
         this.middleLitColorUIs.SetRGBValues(paletteData.middleLitColors);
         this.downLitColorUIs.SetRGBValues(paletteData.downLitColors);
+
+        this.waterTopColorUI.SetRGBValue(paletteData.waterTopColor);
+        this.waterBottomColorUI.SetRGBValue(paletteData.waterBottomColor);
+        this.waterCloseColorUI.SetRGBValue(paletteData.waterCloseColor);
+        this.waterFarColorUI.SetRGBValue(paletteData.waterFarColor);
+        this.waterHighlightColorUI.SetRGBValue(paletteData.waterHighlightColor);
+
+        this.grimeColorUIs.SetRGBValues(paletteData.grimeColors);
+        this.fogIntensityUI.value = paletteData.fogIntensity;
     }
 }
 
@@ -346,19 +579,76 @@ class PaletteInputData {
         this.upLitColors = [];
         this.middleLitColors = [];
         this.downLitColors = [];
+
+        this.waterTopColor = null;
+        this.waterBottomColor = null;
+        this.waterCloseColor = null;
+        this.waterFarColor = null;
+        this.waterHiglightColor = null;
+
+        this.grimeColors = [];
+        this.fogIntensity = 0;
     }
 
     CopyFromData(paletteData) {
-        this.skyColor = paletteData.skyColor;
-        this.fogColor = paletteData.fogColor;
+        this.skyColor = structuredClone(paletteData.skyColor);
+        this.fogColor = structuredClone(paletteData.fogColor);
 
-        this.upColors = paletteData.upColors;
-        this.middleColors = paletteData.middleColors;
-        this.downColors = paletteData.downColors;
+        this.upColors = structuredClone(paletteData.upColors);
+        this.middleColors = structuredClone(paletteData.middleColors);
+        this.downColors = structuredClone(paletteData.downColors);
 
-        this.upLitColors = paletteData.upLitColors;
-        this.middleLitColors = paletteData.middleLitColors;
-        this.downLitColors = paletteData.downLitColors;
+        this.upLitColors = structuredClone(paletteData.upLitColors);
+        this.middleLitColors = structuredClone(paletteData.middleLitColors);
+        this.downLitColors = structuredClone(paletteData.downLitColors);
+
+        this.waterTopColor = structuredClone(paletteData.waterTopColor);
+        this.waterBottomColor = structuredClone(paletteData.waterBottomColor);
+        this.waterCloseColor = structuredClone(paletteData.waterCloseColor);
+        this.waterFarColor = structuredClone(paletteData.waterFarColor);
+        this.waterHighlightColor = structuredClone(paletteData.waterHighlightColor);
+
+        this.grimeColors = structuredClone(paletteData.grimeColors);
+        this.fogIntensity = paletteData.fogIntensity;
+    }
+
+    PredictFromPalette(palette, rain) {
+        const indexOffset = rain == true ? PALETTE_WIDTH * 8 * 3 : 0;
+
+        const skyOffset = indexOffset;
+        const fogOffset = 3 + indexOffset;
+        const terrainOffset = PALETTE_WIDTH * 2 * 3 + indexOffset;
+
+        this.skyColor = [palette.data[skyOffset], palette.data[skyOffset + 1], palette.data[skyOffset + 2]];
+        this.fogColor = [palette.data[fogOffset], palette.data[fogOffset + 1], palette.data[fogOffset + 2]];
+
+        palette.PredictRowIntoArray(terrainOffset, this.upLitColors);
+        palette.PredictRowIntoArray(terrainOffset + PALETTE_WIDTH * 3, this.middleLitColors);
+        palette.PredictRowIntoArray(terrainOffset + PALETTE_WIDTH * 3 * 2, this.downLitColors);
+
+        palette.PredictRowIntoArray(terrainOffset + PALETTE_WIDTH * 3 * 3, this.upColors);
+        palette.PredictRowIntoArray(terrainOffset + PALETTE_WIDTH * 3 * 4, this.middleColors);
+        palette.PredictRowIntoArray(terrainOffset + PALETTE_WIDTH * 3 * 5, this.downColors);
+
+        this.waterTopColor = palette.GetColorAtIndex(PALETTE_WATER_TOP_INDEX + indexOffset);
+        this.waterBottomColor =  palette.GetColorAtIndex(PALETTE_WATER_BOTTOM_INDEX + indexOffset);
+        this.waterFarColor =  palette.GetColorAtIndex(PALETTE_WATER_FAR_INDEX + indexOffset);
+        this.waterCloseColor =  palette.GetColorAtIndex(PALETTE_WATER_CLOSE_INDEX + indexOffset);
+        this.waterHighlightColor =  palette.GetColorAtIndex(PALETTE_WATER_HIGHLIGHT_INDEX + indexOffset);
+
+        const grimeIndex = PALETTE_WIDTH * 3 + indexOffset;
+
+        this.grimeColors = [
+            palette.GetColorAtIndex(grimeIndex),
+            palette.GetColorAtIndex(grimeIndex + 15),
+            palette.GetColorAtIndex(grimeIndex + 30),
+            palette.GetColorAtIndex(grimeIndex + 45),
+            palette.GetColorAtIndex(grimeIndex + 63),
+            palette.GetColorAtIndex(grimeIndex + 78),
+            palette.GetColorAtIndex(grimeIndex + 93)
+        ]
+
+        this.fogIntensity = 255 - palette.data[27 + indexOffset];
     }
 }
 
@@ -373,6 +663,13 @@ class PaletteSectionPainter {
         this.upLitPainter = new PaletteTerrainPainter(paletteData.upLitColors);
         this.middleLitPainter = new PaletteTerrainPainter(paletteData.middleLitColors);
         this.downLitPainter = new PaletteTerrainPainter(paletteData.downLitColors);
+
+        this.grimeRow = new RGBInterpolationMap();
+        this.grimeRow.blendMode = false;
+        
+        for (let i = 0; i < paletteData.grimeColors.length; i++) {
+            this.grimeRow.Add(paletteData.grimeColors[i], i / (paletteData.grimeColors.length - 1));
+        }
     }
 
     Paint(palette, y, useLit) {
@@ -395,6 +692,22 @@ class PaletteSectionPainter {
 
         palette.ChangeColorAtIndex(PALETTE_SKY_INDEX + offset, this.paletteData.skyColor);
         palette.ChangeColorAtIndex(PALETTE_FOG_INDEX + offset, this.paletteData.fogColor);
+
+        palette.ChangeColorAtIndex(PALETTE_WATER_TOP_INDEX + offset, this.paletteData.waterTopColor);
+        palette.ChangeColorAtIndex(PALETTE_WATER_BOTTOM_INDEX + offset, this.paletteData.waterBottomColor);
+        palette.ChangeColorAtIndex(PALETTE_WATER_CLOSE_INDEX + offset, this.paletteData.waterCloseColor);
+        palette.ChangeColorAtIndex(PALETTE_WATER_FAR_INDEX + offset, this.paletteData.waterFarColor);
+        palette.ChangeColorAtIndex(PALETTE_WATER_HIGHLIGHT_INDEX + offset, this.paletteData.waterHighlightColor);
+
+        const grimeOffset = PALETTE_WIDTH * 3 + offset;
+
+        for (let i = 0; i < 32; i++) {
+            palette.ChangeColorAtIndex(grimeOffset + i * 3, this.grimeRow.Get(i / 31));
+        }
+
+        const fogIntensity = 255 - this.paletteData.fogIntensity;
+
+        palette.ChangeColorAtIndex(27 + offset, [fogIntensity, fogIntensity, fogIntensity]);
     }
 }
 
@@ -459,7 +772,7 @@ class EffectPanelUI {
         const text = document.createElement("p");
         const text2 = document.createElement("p");
         const selectLocal = new SelectUI(["All", "Terrain", "Unlit", "Lit"], FX.sectionLocal);
-        const selectSection = new SelectUI(["All", "Normal", "Rain"], FX.sectionSection);
+        const selectSection = new SelectUI(["Both", "Normal", "Rain"], FX.sectionSection);
 
         subDiv.classList.add("rowDiv");
 
@@ -548,7 +861,7 @@ class BaseFX {
         this.disabled = false;
 
         this.sectionLocal = "terrain";
-        this.sectionSection = "all";
+        this.sectionSection = "both";
     }
 
     SetValue(key, value) {
@@ -566,11 +879,13 @@ class BaseFX {
 
         const localI = pixelIndex % (8 * 32);
 
-        if (localI > 13 && localI < 32) return false;
+        if (localI > 1 && localI < 4) return false;
+        if (localI > 8 && localI < 32) return false;
+        if (localI > 64 && localI % 32 > 29) return false;
 
-        if (this.sectionLocal == "terrain" && (localI < 2 * 32 || localI % 32 > 29)) return false;
-        if (this.sectionLocal == "unlit" && (localI < 5 * 32 || localI % 32 > 29)) return false;
-        if (this.sectionLocal == "lit" && (localI < 2 * 32 || localI >= 5 * 32 || localI % 32 > 29)) return false;
+        if (this.sectionLocal == "terrain" && (localI < 2 * 32)) return false;
+        if (this.sectionLocal == "unlit" && (localI < 5 * 32)) return false;
+        if (this.sectionLocal == "lit" && (localI < 2 * 32 || localI >= 5 * 32)) return false;
 
         return true;
     }
@@ -830,11 +1145,53 @@ class EffectColorGroupUI {
     }
 }
 
+class EffectColorInputs {
+    constructor(element, effectGroup, defaultIndex, changedCallback) {
+        this.element = element;
+        this.effectGroup = effectGroup;
+        this.selectedIndex = defaultIndex;
+        this.changedCallback = changedCallback;
+
+        this.previous = element.querySelector('[name="previous"]');
+        this.input = element.querySelector('[name="input"]');
+        this.next = element.querySelector('[name="next"]');
+
+        this.input.addEventListener("input", () => {
+            const index = Number.isFinite(Number.parseInt(this.input.value)) ? Number.parseInt(this.input.value) : 0;
+            const indexClamped = Math.max(Math.min(index, this.effectGroup.effectColors.length - 1), 0);
+
+            this.selectedIndex = indexClamped;
+
+            changedCallback(this.effectGroup.effectColors[indexClamped]);
+        })
+
+        this.next.addEventListener("click", () => {
+            this.selectedIndex = (this.selectedIndex + 1) % this.effectGroup.effectColors.length
+            this.input.value = this.selectedIndex;
+
+            changedCallback(this.effectGroup.effectColors[this.selectedIndex]);
+        })
+
+        this.previous.addEventListener("click", () => {
+            this.selectedIndex = (this.selectedIndex - 1)
+
+            if (this.selectedIndex < 0) {
+                this.selectedIndex = this.effectGroup.effectColors.length - 1;
+            }
+
+            this.input.value = this.selectedIndex;
+
+            changedCallback(this.effectGroup.effectColors[this.selectedIndex]);
+        })
+
+        this.input.value = defaultIndex;
+    }
+}
+
 class App {
     constructor() {
         this.roomCanvasUI = document.createElement("canvas");
-        this.roomCanvasUI.style.width = "1400px";
-        this.roomCanvasUI.style.height = "800px";
+        this.roomCanvasUI.classList.add("imgFit");
 
         canvasDiv.appendChild(this.roomCanvasUI);
 
@@ -847,10 +1204,11 @@ class App {
         this.copyToRainUI = document.querySelector("#copyToRainBtn");
         this.editEffectUI = document.querySelector("#editEffectDiv")
         this.effectsTabUI = document.querySelector("#effectsTab");
-        this.effectColorsAUI = document.querySelector("#effectColorsA")
-        this.effectColorsBUI = document.querySelector("#effectColorsB")
+        this.waterSwitchUI = document.querySelector("#waterSwitch");
+        this.waterFrontSwitchUI = document.querySelector("#waterFrontSwitch");
+        this.waterHeightUI = document.querySelector("#waterHeight");
+        this.grimeIntensityUI = document.querySelector("#grimeIntensity");
 
-        //
         this.paletteInputs = new PaletteInputs();
         this.normalPaletteData = new PaletteInputData();
         this.rainPaletteData = new PaletteInputData();
@@ -863,16 +1221,95 @@ class App {
         this.effectColorGroup = new EffectColorGroup();
         this.showingEffectPanel = null;
         this.viewingSection = null;
-        //
+        this.water = new Water();
+        this.grime = new Grime();
+
+        this.draggingColorUI = null;
+        this.draggingColorVisual = null;
+        this.hoveringColorUI = null;
+        
+        this.effectColorAUI = new EffectColorInputs(document.querySelector("#effectColorA"), this.effectColorGroup, 0, (effectColor) => {
+            this.roomTexture.effectColorA = effectColor;
+            this.roomTexture.BakeRoomAndShow();
+        });
+
+        this.effectColorBUI = new EffectColorInputs(document.querySelector("#effectColorB"), this.effectColorGroup, 3, (effectColor) => {
+            this.roomTexture.effectColorB = effectColor;
+            this.roomTexture.BakeRoomAndShow();
+        });
+
+        this.waterSwitchUI.addEventListener("change", () => {
+            if (this.waterSwitchUI.checked) {
+                this.roomTexture.water = this.water;
+            } else {
+                this.roomTexture.water = null;
+            }
+
+            this.roomTexture.BakeRoomAndShow();
+        })
+
+        this.waterFrontSwitchUI.addEventListener("change", () => {
+            this.water.front = this.waterFrontSwitchUI.checked;
+
+            this.roomTexture.BakeRoomAndShow();
+        })
+
+        this.waterHeightUI.value = this.water.height;
+        this.waterHeightUI.addEventListener("input", () => {
+            this.water.ChangeHeight(this.waterHeightUI.value);
+
+            this.roomTexture.BakeRoomAndShow();
+        })
+
+        this.grimeIntensityUI.value = this.grime.intensity * this.grimeIntensityUI.max;
+        this.grimeIntensityUI.addEventListener("input", () => {
+            this.grime.intensity = this.grimeIntensityUI.value / this.grimeIntensityUI.max;
+
+            this.roomTexture.BakeRoomAndShow();
+        });
+
+        this.paletteCanvasUI.addEventListener("click", () => {
+            const a = document.createElement("a");
+
+            this.paletteCanvasUI.toBlob((blob) => {
+                const url = URL.createObjectURL(blob);
+                a.href = url;
+                a.download = "palette.png";
+
+                a.click();
+            })
+
+        });
 
         this.Load();
     }
 
     async Load() {
-        this.litSwitchUI.addEventListener("change", OnLitSwitchChanged);
+        //this.litSwitchUI.addEventListener("change", OnLitSwitchChanged);
         this.paletteTabUI.addEventListener("wa-tab-show", OnPaletteTabSwitched);
         this.copyToRainUI.addEventListener("click", OnCopyToRainClicked);
         this.effectsDropUI.addEventListener("wa-select", OnEffectSelected);
+
+        document.addEventListener("mouseup", () => {
+            if (this.draggingColorUI && this.hoveringColorUI) {
+                this.hoveringColorUI.SetRGBValue(this.draggingColorUI.GetRGBValue());
+
+                requestAnimationFrame(OnPaletteInputChanged);
+            }
+
+            if (this.draggingColorVisual) {
+                this.draggingColorVisual.remove();
+            }
+
+            this.draggingColorUI = null;
+        })
+
+        document.addEventListener("mousemove", (e) => {
+            if (this.draggingColorVisual) {
+                this.draggingColorVisual.style.left = e.clientX + 4;
+                this.draggingColorVisual.style.top = e.clientY + 4;
+            }
+        })
 
         mainDiv.addEventListener("dragover", function(e) {
             e.preventDefault();
@@ -884,45 +1321,44 @@ class App {
         this.paletteInputs.ReadIntoData(this.normalPaletteData);
         this.paletteInputs.ReadIntoData(this.rainPaletteData);
 
-        //const colorMixEffect = this.effects.AddEffect("colorMix");
-        //colorMixEffect.FX.color = "#000000";
-        //colorMixEffect.FX.mix = 180;
-
         const paletteInitBlob = await ImportedImageToBlob(palette0);
         const effectColorsBlob = await ImportedImageToBlob(effectcolors);
 
         const paletteInitBitmap = await createImageBitmap(paletteInitBlob);
         const effectColorsBitmap = await createImageBitmap(effectColorsBlob);
 
-        this.palette.LoadFromBitmap(paletteInitBitmap);
+        this.LoadPaletteFromBitmap(paletteInitBitmap);
         this.effectColorGroup.LoadFromBitmap(effectColorsBitmap);
-
-        this.effectColorAGroupUI = new EffectColorGroupUI(this.effectColorsAUI, this.effectColorGroup, (effectColor) => {
-            this.roomTexture.SetEffectColorA(effectColor);
-            this.roomTexture.BakeRoomAndShow();
-        });
-
-        this.effectColorBGroupUI = new EffectColorGroupUI(this.effectColorsBUI, this.effectColorGroup, (effectColor) => {
-            this.roomTexture.SetEffectColorB(effectColor);
-            this.roomTexture.BakeRoomAndShow();
-        });
 
         this.roomTexture.SetEffectColorA(this.effectColorGroup.effectColors[0]);
         this.roomTexture.SetEffectColorB(this.effectColorGroup.effectColors[3]);
+        this.roomTexture.grime = this.grime;
 
-        this.UpdateColorPalette();
+        //this.UpdateColorPalette();
         this.UpdateColorUIs();
         this.SwitchPaletteTab("normal");
 
         requestAnimationFrame(OnUpdate);
     }
 
+    OnColorUIDragging(colorUI) {
+        this.draggingColorUI = colorUI;
+
+        const div = document.createElement("div");
+        div.classList.add("draggingColor");
+        div.style.background = colorUI.colorUI.value;
+
+        mainDiv.appendChild(div);
+
+        this.draggingColorVisual = div;
+    }
+
     UpdateColorPalette() {
         const normalPainter = new PaletteSectionPainter(this.normalPaletteData);
         const rainPainter = new PaletteSectionPainter(this.rainPaletteData);
 
-        normalPainter.Paint(this.palette, 0, this.litSwitchUI.checked);
-        rainPainter.Paint(this.palette, 8, this.litSwitchUI.checked);
+        normalPainter.Paint(this.palette, 0, true);
+        rainPainter.Paint(this.palette, 8, true);
 
         this.postProcessedPalette.CopyFromPalette(this.palette);
         this.effects.ApplyEffects(this.postProcessedPalette);
@@ -931,9 +1367,9 @@ class App {
     }
 
     UpdateColorUIs() {
-        this.paletteInputs.upLitColorUIs.SetDisabled(!this.litSwitchUI.checked);
-        this.paletteInputs.middleLitColorUIs.SetDisabled(!this.litSwitchUI.checked);
-        this.paletteInputs.downLitColorUIs.SetDisabled(!this.litSwitchUI.checked);
+        //this.paletteInputs.upLitColorUIs.SetDisabled(!this.litSwitchUI.checked);
+        //this.paletteInputs.middleLitColorUIs.SetDisabled(!this.litSwitchUI.checked);
+        //this.paletteInputs.downLitColorUIs.SetDisabled(!this.litSwitchUI.checked);
     }
 
     SwitchPaletteTab(name) {
@@ -954,6 +1390,16 @@ class App {
         this.paletteInputs.ReadFromData(this.paletteData);
         this.UpdateColorPalette();
         
+    }
+
+    LoadPaletteFromBitmap(imgBitmap) {
+        this.palette.LoadFromBitmap(imgBitmap);
+
+        this.normalPaletteData.PredictFromPalette(app.palette, false);
+        this.rainPaletteData.PredictFromPalette(app.palette, true);
+        this.SwitchPaletteTab(app.viewingSection);
+
+        this.UpdateColorPalette();
     }
 
     SelectEffect(effect) {
@@ -1144,8 +1590,8 @@ class PaletteTerrainPainter {
         this.map = new RGBInterpolationMap();
 
         this.map.Add(rgbs[0], 0);
-        this.map.Add(rgbs[1], 1/3);
-        this.map.Add(rgbs[2], 2/3);
+        this.map.Add(rgbs[1], 0.44);
+        this.map.Add(rgbs[2], 0.58);
         this.map.Add(rgbs[3], 4/5);
     }
 
@@ -1167,8 +1613,7 @@ async function OnFileDrop(e) {
             const imgBitmap = await createImageBitmap(file);
 
             if (imgBitmap.width == 32 && imgBitmap.height == 16) {
-                app.palette.LoadFromBitmap(imgBitmap);
-                app.UpdateColorPalette();
+                app.LoadPaletteFromBitmap(imgBitmap);
             } else {
                 app.roomTexture.LoadFromBitmap(imgBitmap);
 

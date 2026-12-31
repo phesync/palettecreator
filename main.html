@@ -18,18 +18,16 @@
             <div id="paletteCreatorWidget">
                 <wa-tab-group>
                     <wa-tab panel="palette">Palette</wa-tab>
-                    <wa-tab panel="effectColors">Effect Colors</wa-tab>
+                    <wa-tab panel="view">View</wa-tab>
 
-                    <wa-tab-panel name="palette" class="tabPanel">
-                        <div>
-                            <wa-tab-group id="paletteTab">
-                                <wa-tab panel="normal">Normal</wa-tab>
-                                <wa-tab panel="rain">Rain</wa-tab>
-                            </wa-tab-group>
-                        </div>
+                    <wa-tab-panel name="palette">
+                        <wa-tab-group id="paletteTab">
+                            <wa-tab panel="normal">Normal</wa-tab>
+                            <wa-tab panel="rain">Rain</wa-tab>
+                        </wa-tab-group>
                         <div class="rowDiv rowSections">
                             <div class="sectionDiv">
-                                <p class="sectionP">Color</p>
+                                <p class="sectionP">Basic</p>
                                 <div class="rowDiv">
                                     <p>Sky</p>
                                     <wa-color-picker id="sky_colorPicker" size="xs" value="adb3be"></wa-color-picker>
@@ -75,7 +73,7 @@
                             <div class="sectionDiv">
                                 <div class="rowDiv">
                                     <p class="sectionP">Lit</p>
-                                    <wa-switch id="litSwitch" checked="true"></wa-switch>
+                                    <!--<wa-switch id="litSwitch" checked="true"></wa-switch>-->
                                 </div>
                                 
                                 <p>Up Colors</p>
@@ -106,8 +104,60 @@
                                 </div>
                             </div>
                         </div>
-                        <div>
+                        <div class="sectionDiv">
+                            <p class="sectionP">Water</p>
+                            <div class="rowDiv rowSections">
+                                <div>
+                                    <div class="rowDiv">
+                                        <p>Top</p>
+                                        <wa-color-picker id="waterTop_colorPicker" size="xs"></wa-color-picker>
+                                    </div>
+                                    <div class="rowDiv">
+                                        <p>Bottom</p>
+                                        <wa-color-picker id="waterBottom_colorPicker" size="xs"></wa-color-picker>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="rowDiv">
+                                        <p>Far</p>
+                                        <wa-color-picker id="waterFar_colorPicker" size="xs"></wa-color-picker>
+                                    </div>
+                                    <div class="rowDiv">
+                                        <p>Close</p>
+                                        <wa-color-picker id="waterClose_colorPicker" size="xs"></wa-color-picker>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="rowDiv">
+                                        <p>Highlight</p>
+                                        <wa-color-picker id="waterHighlight_colorPicker" size="xs"></wa-color-picker>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sectionDiv">
                             <p class="sectionP">Other</p>
+                            <div class="rowDiv rowSections">
+                                <div class="rowDiv wideDiv">
+                                    <p>Grime</p>
+                                    <wa-color-picker id="grime1_colorPicker" size="xs"></wa-color-picker>
+                                    <wa-color-picker id="grime2_colorPicker" size="xs"></wa-color-picker>
+                                    <wa-color-picker id="grime3_colorPicker" size="xs"></wa-color-picker>
+                                    <wa-color-picker id="grime4_colorPicker" size="xs"></wa-color-picker>
+                                    <wa-color-picker id="grime5_colorPicker" size="xs"></wa-color-picker>
+                                    <wa-color-picker id="grime6_colorPicker" size="xs"></wa-color-picker>
+                                    <wa-color-picker id="grime7_colorPicker" size="xs"></wa-color-picker>
+                                </div>
+                            </div>
+                            <div class="rowDiv wideDiv">
+                                <p class="configP">Fog Intensity</p>
+                                <wa-slider min="0" max="255" orientation="horizontal" id="fogIntensity"></wa-slider>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="sectionP">Options</p>
                             <div class="rowDiv">
                                 <wa-button size="xs" appearance="outlined" id="copyToRainBtn">Copy to Rain</wa-button>
                             </div>
@@ -125,7 +175,7 @@
                                         </div>
                                         <div class="centeredDiv">
                                             <wa-dropdown id="effectsDropdown">
-                                                <wa-button appearance="plain" slot="trigger" size="xs"><wa-icon name="plus"></wa-icon></wa-button>
+                                                <wa-button appearance="plain" slot="trigger" size="xs"><wa-icon slot="start" name="plus"></wa-icon>Add Effect</wa-button>
                                                 <wa-dropdown-item value="darken" size="xs">Darken</wa-dropdown-item>
                                                 <wa-dropdown-item value="brighten" size="xs">Brighten</wa-dropdown-item>
                                                 <wa-dropdown-item value="contrast" size="xs">Contrast</wa-dropdown-item>
@@ -147,20 +197,68 @@
                         <div>
                             <canvas id="paletteCanvas" class="paletteCanvas"></canvas>
                         </div>
+
+                        <!--<wa-tab-group>
+                            <wa-tab panel="palette">Palette</wa-tab>
+                            <wa-tab panel="effectColors">Effect Colors</wa-tab>
+
+                            <wa-tab-panel name="palette" class="tabPanel">
+                                
+                            </wa-tab-panel>
+
+                            <wa-tab-panel name="effectColors" class="tabPanel">
+                                <p class="sectionP">Effect Color A</p>
+                                <div id="effectColorsA">
+                                </div>
+
+                                <p class="sectionP">Effect Color B</p>
+                                <div id="effectColorsB">
+                                </div>
+                            </wa-tab-panel>
+                        </wa-tab-group>-->
                     </wa-tab-panel>
 
-                    <wa-tab-panel name="effectColors" class="tabPanel">
-                        <p class="sectionP">Effect Color A</p>
-                        <div id="effectColorsA">
+                    <wa-tab-panel name="view">
+                        <p class="sectionP">Effect Colors</p>
+                        <div>
+                            <div class="rowDiv" style="width: 250px" id="effectColorA">
+                                <p>Effect Color A</p>
+                                <wa-button size="xs" appearance="outlined" name="previous"><wa-icon name="arrow-left"></wa-icon></wa-button>
+                                <wa-input size="xs" class="smallInput" name="input">1</wa-input>
+                                <wa-button size="xs" appearance="outlined" name="next"><wa-icon name="arrow-right"></wa-icon></wa-button>
+                            </div>
+                            <div class="rowDiv" style="width: 250px" id="effectColorB">
+                                <p>Effect Color B</p>
+                                <wa-button size="xs" appearance="outlined" name="previous"><wa-icon name="arrow-left"></wa-icon></wa-button>
+                                <wa-input size="xs" class="smallInput" name="input">1</wa-input>
+                                <wa-button size="xs" appearance="outlined" name="next"><wa-icon name="arrow-right"></wa-icon></wa-button>
+                            </div>
                         </div>
-
-                        <p class="sectionP">Effect Color B</p>
-                        <div id="effectColorsB">
+                        <p class="sectionP">Water</p>
+                        <div>
+                            <div class="rowDiv" style="width: 155px">
+                                <p>Enabled</p>
+                                <wa-switch id="waterSwitch"></wa-switch>
+                            </div>
+                            <div class="rowDiv" style="width: 155px">
+                                <p>Front</p>
+                                <wa-switch id="waterFrontSwitch"></wa-switch>
+                            </div>
+                            <div class="rowDiv wideDiv">
+                                <p class="configP">Height</p>
+                                <wa-slider id="waterHeight" min="0" max="1000"></wa-slider>
+                            </div>
+                        </div>
+                        <p class="sectionP">Grime</p>
+                        <div>
+                            <div class="rowDiv wideDiv">
+                                <p class="configP">Intensity</p>
+                                <wa-slider min="0" max="100" id="grimeIntensity"></wa-slider>
+                            </div>
                         </div>
                     </wa-tab-panel>
                 </wa-tab-group>
 
-                
             </div>
             
         </div>

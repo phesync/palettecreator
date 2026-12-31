@@ -1,4 +1,561 @@
 (() => {
+  var __create = Object.create;
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getProtoOf = Object.getPrototypeOf;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __commonJS = (cb, mod) => function __require() {
+    try {
+      return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+    } catch (e10) {
+      throw mod = 0, e10;
+    }
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+    // If the importer is in node compatibility mode or this is not an ESM
+    // file that has been converted to a CommonJS file using a Babel-
+    // compatible transform (i.e. "__esModule" has not been set), then set
+    // "default" to the CommonJS "module.exports" for node compatibility.
+    isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+    mod
+  ));
+
+  // src/perlin.js
+  var require_perlin = __commonJS({
+    "src/perlin.js"(exports) {
+      (function(global) {
+        var module2 = global.noise = {};
+        function Grad(x2, y3, z2) {
+          this.x = x2;
+          this.y = y3;
+          this.z = z2;
+        }
+        Grad.prototype.dot2 = function(x2, y3) {
+          return this.x * x2 + this.y * y3;
+        };
+        Grad.prototype.dot3 = function(x2, y3, z2) {
+          return this.x * x2 + this.y * y3 + this.z * z2;
+        };
+        var grad3 = [
+          new Grad(1, 1, 0),
+          new Grad(-1, 1, 0),
+          new Grad(1, -1, 0),
+          new Grad(-1, -1, 0),
+          new Grad(1, 0, 1),
+          new Grad(-1, 0, 1),
+          new Grad(1, 0, -1),
+          new Grad(-1, 0, -1),
+          new Grad(0, 1, 1),
+          new Grad(0, -1, 1),
+          new Grad(0, 1, -1),
+          new Grad(0, -1, -1)
+        ];
+        var p4 = [
+          151,
+          160,
+          137,
+          91,
+          90,
+          15,
+          131,
+          13,
+          201,
+          95,
+          96,
+          53,
+          194,
+          233,
+          7,
+          225,
+          140,
+          36,
+          103,
+          30,
+          69,
+          142,
+          8,
+          99,
+          37,
+          240,
+          21,
+          10,
+          23,
+          190,
+          6,
+          148,
+          247,
+          120,
+          234,
+          75,
+          0,
+          26,
+          197,
+          62,
+          94,
+          252,
+          219,
+          203,
+          117,
+          35,
+          11,
+          32,
+          57,
+          177,
+          33,
+          88,
+          237,
+          149,
+          56,
+          87,
+          174,
+          20,
+          125,
+          136,
+          171,
+          168,
+          68,
+          175,
+          74,
+          165,
+          71,
+          134,
+          139,
+          48,
+          27,
+          166,
+          77,
+          146,
+          158,
+          231,
+          83,
+          111,
+          229,
+          122,
+          60,
+          211,
+          133,
+          230,
+          220,
+          105,
+          92,
+          41,
+          55,
+          46,
+          245,
+          40,
+          244,
+          102,
+          143,
+          54,
+          65,
+          25,
+          63,
+          161,
+          1,
+          216,
+          80,
+          73,
+          209,
+          76,
+          132,
+          187,
+          208,
+          89,
+          18,
+          169,
+          200,
+          196,
+          135,
+          130,
+          116,
+          188,
+          159,
+          86,
+          164,
+          100,
+          109,
+          198,
+          173,
+          186,
+          3,
+          64,
+          52,
+          217,
+          226,
+          250,
+          124,
+          123,
+          5,
+          202,
+          38,
+          147,
+          118,
+          126,
+          255,
+          82,
+          85,
+          212,
+          207,
+          206,
+          59,
+          227,
+          47,
+          16,
+          58,
+          17,
+          182,
+          189,
+          28,
+          42,
+          223,
+          183,
+          170,
+          213,
+          119,
+          248,
+          152,
+          2,
+          44,
+          154,
+          163,
+          70,
+          221,
+          153,
+          101,
+          155,
+          167,
+          43,
+          172,
+          9,
+          129,
+          22,
+          39,
+          253,
+          19,
+          98,
+          108,
+          110,
+          79,
+          113,
+          224,
+          232,
+          178,
+          185,
+          112,
+          104,
+          218,
+          246,
+          97,
+          228,
+          251,
+          34,
+          242,
+          193,
+          238,
+          210,
+          144,
+          12,
+          191,
+          179,
+          162,
+          241,
+          81,
+          51,
+          145,
+          235,
+          249,
+          14,
+          239,
+          107,
+          49,
+          192,
+          214,
+          31,
+          181,
+          199,
+          106,
+          157,
+          184,
+          84,
+          204,
+          176,
+          115,
+          121,
+          50,
+          45,
+          127,
+          4,
+          150,
+          254,
+          138,
+          236,
+          205,
+          93,
+          222,
+          114,
+          67,
+          29,
+          24,
+          72,
+          243,
+          141,
+          128,
+          195,
+          78,
+          66,
+          215,
+          61,
+          156,
+          180
+        ];
+        var perm = new Array(512);
+        var gradP = new Array(512);
+        module2.seed = function(seed) {
+          if (seed > 0 && seed < 1) {
+            seed *= 65536;
+          }
+          seed = Math.floor(seed);
+          if (seed < 256) {
+            seed |= seed << 8;
+          }
+          for (var i9 = 0; i9 < 256; i9++) {
+            var v2;
+            if (i9 & 1) {
+              v2 = p4[i9] ^ seed & 255;
+            } else {
+              v2 = p4[i9] ^ seed >> 8 & 255;
+            }
+            perm[i9] = perm[i9 + 256] = v2;
+            gradP[i9] = gradP[i9 + 256] = grad3[v2 % 12];
+          }
+        };
+        module2.seed(0);
+        var F2 = 0.5 * (Math.sqrt(3) - 1);
+        var G2 = (3 - Math.sqrt(3)) / 6;
+        var F3 = 1 / 3;
+        var G3 = 1 / 6;
+        module2.simplex2 = function(xin, yin) {
+          var n0, n1, n22;
+          var s4 = (xin + yin) * F2;
+          var i9 = Math.floor(xin + s4);
+          var j2 = Math.floor(yin + s4);
+          var t7 = (i9 + j2) * G2;
+          var x0 = xin - i9 + t7;
+          var y0 = yin - j2 + t7;
+          var i1, j1;
+          if (x0 > y0) {
+            i1 = 1;
+            j1 = 0;
+          } else {
+            i1 = 0;
+            j1 = 1;
+          }
+          var x1 = x0 - i1 + G2;
+          var y1 = y0 - j1 + G2;
+          var x2 = x0 - 1 + 2 * G2;
+          var y22 = y0 - 1 + 2 * G2;
+          i9 &= 255;
+          j2 &= 255;
+          var gi0 = gradP[i9 + perm[j2]];
+          var gi1 = gradP[i9 + i1 + perm[j2 + j1]];
+          var gi2 = gradP[i9 + 1 + perm[j2 + 1]];
+          var t0 = 0.5 - x0 * x0 - y0 * y0;
+          if (t0 < 0) {
+            n0 = 0;
+          } else {
+            t0 *= t0;
+            n0 = t0 * t0 * gi0.dot2(x0, y0);
+          }
+          var t1 = 0.5 - x1 * x1 - y1 * y1;
+          if (t1 < 0) {
+            n1 = 0;
+          } else {
+            t1 *= t1;
+            n1 = t1 * t1 * gi1.dot2(x1, y1);
+          }
+          var t22 = 0.5 - x2 * x2 - y22 * y22;
+          if (t22 < 0) {
+            n22 = 0;
+          } else {
+            t22 *= t22;
+            n22 = t22 * t22 * gi2.dot2(x2, y22);
+          }
+          return 70 * (n0 + n1 + n22);
+        };
+        module2.simplex3 = function(xin, yin, zin) {
+          var n0, n1, n22, n32;
+          var s4 = (xin + yin + zin) * F3;
+          var i9 = Math.floor(xin + s4);
+          var j2 = Math.floor(yin + s4);
+          var k2 = Math.floor(zin + s4);
+          var t7 = (i9 + j2 + k2) * G3;
+          var x0 = xin - i9 + t7;
+          var y0 = yin - j2 + t7;
+          var z0 = zin - k2 + t7;
+          var i1, j1, k1;
+          var i22, j22, k22;
+          if (x0 >= y0) {
+            if (y0 >= z0) {
+              i1 = 1;
+              j1 = 0;
+              k1 = 0;
+              i22 = 1;
+              j22 = 1;
+              k22 = 0;
+            } else if (x0 >= z0) {
+              i1 = 1;
+              j1 = 0;
+              k1 = 0;
+              i22 = 1;
+              j22 = 0;
+              k22 = 1;
+            } else {
+              i1 = 0;
+              j1 = 0;
+              k1 = 1;
+              i22 = 1;
+              j22 = 0;
+              k22 = 1;
+            }
+          } else {
+            if (y0 < z0) {
+              i1 = 0;
+              j1 = 0;
+              k1 = 1;
+              i22 = 0;
+              j22 = 1;
+              k22 = 1;
+            } else if (x0 < z0) {
+              i1 = 0;
+              j1 = 1;
+              k1 = 0;
+              i22 = 0;
+              j22 = 1;
+              k22 = 1;
+            } else {
+              i1 = 0;
+              j1 = 1;
+              k1 = 0;
+              i22 = 1;
+              j22 = 1;
+              k22 = 0;
+            }
+          }
+          var x1 = x0 - i1 + G3;
+          var y1 = y0 - j1 + G3;
+          var z1 = z0 - k1 + G3;
+          var x2 = x0 - i22 + 2 * G3;
+          var y22 = y0 - j22 + 2 * G3;
+          var z2 = z0 - k22 + 2 * G3;
+          var x3 = x0 - 1 + 3 * G3;
+          var y3 = y0 - 1 + 3 * G3;
+          var z3 = z0 - 1 + 3 * G3;
+          i9 &= 255;
+          j2 &= 255;
+          k2 &= 255;
+          var gi0 = gradP[i9 + perm[j2 + perm[k2]]];
+          var gi1 = gradP[i9 + i1 + perm[j2 + j1 + perm[k2 + k1]]];
+          var gi2 = gradP[i9 + i22 + perm[j2 + j22 + perm[k2 + k22]]];
+          var gi3 = gradP[i9 + 1 + perm[j2 + 1 + perm[k2 + 1]]];
+          var t0 = 0.6 - x0 * x0 - y0 * y0 - z0 * z0;
+          if (t0 < 0) {
+            n0 = 0;
+          } else {
+            t0 *= t0;
+            n0 = t0 * t0 * gi0.dot3(x0, y0, z0);
+          }
+          var t1 = 0.6 - x1 * x1 - y1 * y1 - z1 * z1;
+          if (t1 < 0) {
+            n1 = 0;
+          } else {
+            t1 *= t1;
+            n1 = t1 * t1 * gi1.dot3(x1, y1, z1);
+          }
+          var t22 = 0.6 - x2 * x2 - y22 * y22 - z2 * z2;
+          if (t22 < 0) {
+            n22 = 0;
+          } else {
+            t22 *= t22;
+            n22 = t22 * t22 * gi2.dot3(x2, y22, z2);
+          }
+          var t32 = 0.6 - x3 * x3 - y3 * y3 - z3 * z3;
+          if (t32 < 0) {
+            n32 = 0;
+          } else {
+            t32 *= t32;
+            n32 = t32 * t32 * gi3.dot3(x3, y3, z3);
+          }
+          return 32 * (n0 + n1 + n22 + n32);
+        };
+        function fade(t7) {
+          return t7 * t7 * t7 * (t7 * (t7 * 6 - 15) + 10);
+        }
+        function lerp(a4, b3, t7) {
+          return (1 - t7) * a4 + t7 * b3;
+        }
+        module2.perlin2 = function(x2, y3) {
+          var X = Math.floor(x2), Y = Math.floor(y3);
+          x2 = x2 - X;
+          y3 = y3 - Y;
+          X = X & 255;
+          Y = Y & 255;
+          var n00 = gradP[X + perm[Y]].dot2(x2, y3);
+          var n01 = gradP[X + perm[Y + 1]].dot2(x2, y3 - 1);
+          var n10 = gradP[X + 1 + perm[Y]].dot2(x2 - 1, y3);
+          var n11 = gradP[X + 1 + perm[Y + 1]].dot2(x2 - 1, y3 - 1);
+          var u4 = fade(x2);
+          return lerp(
+            lerp(n00, n10, u4),
+            lerp(n01, n11, u4),
+            fade(y3)
+          );
+        };
+        module2.perlin3 = function(x2, y3, z2) {
+          var X = Math.floor(x2), Y = Math.floor(y3), Z2 = Math.floor(z2);
+          x2 = x2 - X;
+          y3 = y3 - Y;
+          z2 = z2 - Z2;
+          X = X & 255;
+          Y = Y & 255;
+          Z2 = Z2 & 255;
+          var n000 = gradP[X + perm[Y + perm[Z2]]].dot3(x2, y3, z2);
+          var n001 = gradP[X + perm[Y + perm[Z2 + 1]]].dot3(x2, y3, z2 - 1);
+          var n010 = gradP[X + perm[Y + 1 + perm[Z2]]].dot3(x2, y3 - 1, z2);
+          var n011 = gradP[X + perm[Y + 1 + perm[Z2 + 1]]].dot3(x2, y3 - 1, z2 - 1);
+          var n100 = gradP[X + 1 + perm[Y + perm[Z2]]].dot3(x2 - 1, y3, z2);
+          var n101 = gradP[X + 1 + perm[Y + perm[Z2 + 1]]].dot3(x2 - 1, y3, z2 - 1);
+          var n110 = gradP[X + 1 + perm[Y + 1 + perm[Z2]]].dot3(x2 - 1, y3 - 1, z2);
+          var n111 = gradP[X + 1 + perm[Y + 1 + perm[Z2 + 1]]].dot3(x2 - 1, y3 - 1, z2 - 1);
+          var u4 = fade(x2);
+          var v2 = fade(y3);
+          var w2 = fade(z2);
+          return lerp(
+            lerp(
+              lerp(n000, n100, u4),
+              lerp(n001, n101, u4),
+              w2
+            ),
+            lerp(
+              lerp(n010, n110, u4),
+              lerp(n011, n111, u4),
+              w2
+            ),
+            v2
+          );
+        };
+      })(exports);
+    }
+  });
+
   // node_modules/@awesome.me/webawesome/dist/chunks/chunk.R7QX4M6R.js
   var MirrorValidator = () => {
     return {
@@ -49,17 +606,17 @@
   };
 
   // node_modules/@awesome.me/webawesome/dist/chunks/chunk.7VGCIHDG.js
-  var __defProp = Object.defineProperty;
-  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __defProp2 = Object.defineProperty;
+  var __getOwnPropDesc2 = Object.getOwnPropertyDescriptor;
   var __typeError = (msg) => {
     throw TypeError(msg);
   };
   var __decorateClass = (decorators, target, key, kind) => {
-    var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc(target, key) : target;
+    var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc2(target, key) : target;
     for (var i9 = decorators.length - 1, decorator; i9 >= 0; i9--)
       if (decorator = decorators[i9])
         result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-    if (kind && result) __defProp(target, key, result);
+    if (kind && result) __defProp2(target, key, result);
     return result;
   };
   var __accessCheck = (obj, member, msg) => member.has(obj) || __typeError("Cannot " + msg);
@@ -15729,12 +16286,18 @@
   var effectcolors_default = "data:image/png;base64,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/GMzLdsAADzdaVRYdFhNTDpjb20uYWRvYmUueG1wAAAAAAA8P3hwYWNrZXQgYmVnaW49Iu+7vyIgaWQ9Ilc1TTBNcENlaGlIenJlU3pOVGN6a2M5ZCI/Pgo8eDp4bXBtZXRhIHhtbG5zOng9ImFkb2JlOm5zOm1ldGEvIiB4OnhtcHRrPSJBZG9iZSBYTVAgQ29yZSA1LjUtYzAyMSA3OS4xNTQ5MTEsIDIwMTMvMTAvMjktMTE6NDc6MTYgICAgICAgICI+CiAgIDxyZGY6UkRGIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgICAgIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiCiAgICAgICAgICAgIHhtbG5zOnhtcD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLyIKICAgICAgICAgICAgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIgogICAgICAgICAgICB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIKICAgICAgICAgICAgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIKICAgICAgICAgICAgeG1sbnM6cGhvdG9zaG9wPSJodHRwOi8vbnMuYWRvYmUuY29tL3Bob3Rvc2hvcC8xLjAvIgogICAgICAgICAgICB4bWxuczp0aWZmPSJodHRwOi8vbnMuYWRvYmUuY29tL3RpZmYvMS4wLyIKICAgICAgICAgICAgeG1sbnM6ZXhpZj0iaHR0cDovL25zLmFkb2JlLmNvbS9leGlmLzEuMC8iPgogICAgICAgICA8eG1wOkNyZWF0b3JUb29sPkFkb2JlIFBob3Rvc2hvcCBDQyAoV2luZG93cyk8L3htcDpDcmVhdG9yVG9vbD4KICAgICAgICAgPHhtcDpDcmVhdGVEYXRlPjIwMTQtMTEtMTRUMTQ6MjU6MDkrMDk6MDA8L3htcDpDcmVhdGVEYXRlPgogICAgICAgICA8eG1wOk1ldGFkYXRhRGF0ZT4yMDE2LTExLTE3VDEyOjE4OjM3KzA5OjAwPC94bXA6TWV0YWRhdGFEYXRlPgogICAgICAgICA8eG1wOk1vZGlmeURhdGU+MjAxNi0xMS0xN1QxMjoxODozNyswOTowMDwveG1wOk1vZGlmeURhdGU+CiAgICAgICAgIDxkYzpmb3JtYXQ+aW1hZ2UvcG5nPC9kYzpmb3JtYXQ+CiAgICAgICAgIDx4bXBNTTpJbnN0YW5jZUlEPnhtcC5paWQ6NWQwN2UzZmUtMWI1Yy0yMzRlLWIxMWItNGMyZDBhMTcwODEwPC94bXBNTTpJbnN0YW5jZUlEPgogICAgICAgICA8eG1wTU06RG9jdW1lbnRJRD54bXAuZGlkOmIwNWY1MjRjLTg5M2MtNDM0MC04NTA0LTlmOGEzMGJkNWMyYzwveG1wTU06RG9jdW1lbnRJRD4KICAgICAgICAgPHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD54bXAuZGlkOmIwNWY1MjRjLTg5M2MtNDM0MC04NTA0LTlmOGEzMGJkNWMyYzwveG1wTU06T3JpZ2luYWxEb2N1bWVudElEPgogICAgICAgICA8eG1wTU06SGlzdG9yeT4KICAgICAgICAgICAgPHJkZjpTZXE+CiAgICAgICAgICAgICAgIDxyZGY6bGkgcmRmOnBhcnNlVHlwZT0iUmVzb3VyY2UiPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6YWN0aW9uPmNyZWF0ZWQ8L3N0RXZ0OmFjdGlvbj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0Omluc3RhbmNlSUQ+eG1wLmlpZDpiMDVmNTI0Yy04OTNjLTQzNDAtODUwNC05ZjhhMzBiZDVjMmM8L3N0RXZ0Omluc3RhbmNlSUQ+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDp3aGVuPjIwMTQtMTEtMTRUMTQ6MjU6MDkrMDk6MDA8L3N0RXZ0OndoZW4+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDpzb2Z0d2FyZUFnZW50PkFkb2JlIFBob3Rvc2hvcCBDQyAoV2luZG93cyk8L3N0RXZ0OnNvZnR3YXJlQWdlbnQ+CiAgICAgICAgICAgICAgIDwvcmRmOmxpPgogICAgICAgICAgICAgICA8cmRmOmxpIHJkZjpwYXJzZVR5cGU9IlJlc291cmNlIj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OmFjdGlvbj5zYXZlZDwvc3RFdnQ6YWN0aW9uPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6aW5zdGFuY2VJRD54bXAuaWlkOjYzYTU0MTYzLWNiNDgtNWY0NS1hODU4LWM2OWVmNzAzNDQ2ZTwvc3RFdnQ6aW5zdGFuY2VJRD4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OndoZW4+MjAxNC0xMS0xNFQxNDo1NTo1OCswOTowMDwvc3RFdnQ6d2hlbj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OnNvZnR3YXJlQWdlbnQ+QWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKTwvc3RFdnQ6c29mdHdhcmVBZ2VudD4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OmNoYW5nZWQ+Lzwvc3RFdnQ6Y2hhbmdlZD4KICAgICAgICAgICAgICAgPC9yZGY6bGk+CiAgICAgICAgICAgICAgIDxyZGY6bGkgcmRmOnBhcnNlVHlwZT0iUmVzb3VyY2UiPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6YWN0aW9uPnNhdmVkPC9zdEV2dDphY3Rpb24+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDppbnN0YW5jZUlEPnhtcC5paWQ6NWQwN2UzZmUtMWI1Yy0yMzRlLWIxMWItNGMyZDBhMTcwODEwPC9zdEV2dDppbnN0YW5jZUlEPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6d2hlbj4yMDE2LTExLTE3VDEyOjE4OjM3KzA5OjAwPC9zdEV2dDp3aGVuPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6c29mdHdhcmVBZ2VudD5BZG9iZSBQaG90b3Nob3AgQ0MgKFdpbmRvd3MpPC9zdEV2dDpzb2Z0d2FyZUFnZW50PgogICAgICAgICAgICAgICAgICA8c3RFdnQ6Y2hhbmdlZD4vPC9zdEV2dDpjaGFuZ2VkPgogICAgICAgICAgICAgICA8L3JkZjpsaT4KICAgICAgICAgICAgPC9yZGY6U2VxPgogICAgICAgICA8L3htcE1NOkhpc3Rvcnk+CiAgICAgICAgIDxwaG90b3Nob3A6Q29sb3JNb2RlPjM8L3Bob3Rvc2hvcDpDb2xvck1vZGU+CiAgICAgICAgIDxwaG90b3Nob3A6SUNDUHJvZmlsZT5zUkdCIElFQzYxOTY2LTIuMTwvcGhvdG9zaG9wOklDQ1Byb2ZpbGU+CiAgICAgICAgIDxwaG90b3Nob3A6RG9jdW1lbnRBbmNlc3RvcnM+CiAgICAgICAgICAgIDxyZGY6QmFnPgogICAgICAgICAgICAgICA8cmRmOmxpPnhtcC5kaWQ6N2YyOTYxMjEtMjc4Mi0xMDQ4LWFjNDItM2I2ZmFlYzExMWMxPC9yZGY6bGk+CiAgICAgICAgICAgICAgIDxyZGY6bGk+eG1wLmRpZDpmNTQ3ZmVkNi04ZGJlLTdlNGUtOTk2Yy1hOTg0ZTBkNDliNDk8L3JkZjpsaT4KICAgICAgICAgICAgPC9yZGY6QmFnPgogICAgICAgICA8L3Bob3Rvc2hvcDpEb2N1bWVudEFuY2VzdG9ycz4KICAgICAgICAgPHRpZmY6T3JpZW50YXRpb24+MTwvdGlmZjpPcmllbnRhdGlvbj4KICAgICAgICAgPHRpZmY6WFJlc29sdXRpb24+NzIwMDAwLzEwMDAwPC90aWZmOlhSZXNvbHV0aW9uPgogICAgICAgICA8dGlmZjpZUmVzb2x1dGlvbj43MjAwMDAvMTAwMDA8L3RpZmY6WVJlc29sdXRpb24+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDxleGlmOkNvbG9yU3BhY2U+MTwvZXhpZjpDb2xvclNwYWNlPgogICAgICAgICA8ZXhpZjpQaXhlbFhEaW1lbnNpb24+NDQ8L2V4aWY6UGl4ZWxYRGltZW5zaW9uPgogICAgICAgICA8ZXhpZjpQaXhlbFlEaW1lbnNpb24+NDwvZXhpZjpQaXhlbFlEaW1lbnNpb24+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgIAo8P3hwYWNrZXQgZW5kPSJ3Ij8+lEZtiwAAACBjSFJNAAB6JQAAgIMAAPn/AACA6QAAdTAAAOpgAAA6mAAAF2+SX8VGAAABp0lEQVR42lyQQUiTcRyGH/+tXb5tFn3a1CksLCOam9Hw6mEL8lCL6qAigeymJnUQwYMI6lAYEbUJQ9EFI0GhQ6f4vAh2a1QMwRjFOnzmmNDEHYa6/TwMPPjcX3jeByE/f2dayAt5Uf1x7nsk0bL50iMJjyTcMhpYGtr8xquJ5gXhRcSLOL2RbhFJp9PumAReL7lj4o4J3l+qIyWzRAa9kkSSiHHr3wpRJU+JR5VElYhVxS8hViVWBQICABaWHZ0H99AdAD8eaEZ5DH/2uv0mt4GdXLXsLBwWehr0k4ZM7w1XKZzpKbmKtXFIz5VPnB49B3y8ZrNjzzSFXcclup4DlH82nlZ9w/wxNF8QADWsGQbBIMBbzql71vwYWN9LAAOtDwFjvB1wjgSA+ukvQMvvLeDIdhXIYgXWwh+AsXefAdM/Bey9mQOG2leBeF8W+GoCTC72A4/MFJB2tQGpfROoO67UBADLvr0AsOwA1Psm4O7fy8AAfmCjaABH/21A5VQDNCznD2zVYq0H8OmKCRQrGkDXDLC7kwREV4AvBPB9uw3gSehCibMBAP5Qm8qNfqgzAAAAAElFTkSuQmCC";
 
   // src/script.js
+  var import_perlin = __toESM(require_perlin());
   var app;
   var PALETTE_WIDTH = 32;
   var PALETTE_HEIGHT = 16;
   var PALETTE_PIXELS = PALETTE_WIDTH * PALETTE_HEIGHT;
   var PALETTE_SKY_INDEX = 0;
   var PALETTE_FOG_INDEX = 3;
+  var PALETTE_WATER_TOP_INDEX = 12;
+  var PALETTE_WATER_BOTTOM_INDEX = 15;
+  var PALETTE_WATER_CLOSE_INDEX = 18;
+  var PALETTE_WATER_FAR_INDEX = 21;
+  var PALETTE_WATER_HIGHLIGHT_INDEX = 24;
   async function ImportedImageToBlob(image) {
     return fetch(image).then(function(res) {
       return res.blob();
@@ -15778,6 +16341,70 @@
       }
     }
   };
+  var Water = class {
+    constructor() {
+      this.height = 200;
+      this.amplitude = 5;
+      this.wavelength = 100;
+      this.front = false;
+      this.heightCache = [];
+      this.backHeightCache = [];
+      this.highlightCache = [];
+      this.ChangeHeight(this.height);
+    }
+    ChangeHeight(height) {
+      this.height = height;
+      for (let i9 = 0; i9 < 1400; i9++) {
+        this.heightCache[i9] = Math.sin(i9 * Math.PI / this.wavelength) / 2 * this.amplitude + this.height;
+        this.backHeightCache[i9] = Math.sin((i9 - 100) * Math.PI / 200) / 2 * 4 + this.height + 20;
+        this.highlightCache[i9] = Math.max((Math.sin(i9 * Math.PI / 200) - 0.4) / 0.6, 0);
+      }
+    }
+    Sample(x2, y3) {
+      const height = this.heightCache[x2];
+      const backHeight = this.backHeightCache[x2];
+      if (y3 < height) {
+        return 1;
+      } else if (y3 < backHeight) {
+        const percentage = (y3 - height) / (backHeight - height);
+        return 1 + Math.floor(percentage * 29);
+      } else {
+        return 0;
+      }
+    }
+    SampleHighlight(x2) {
+      return this.highlightCache[x2];
+    }
+  };
+  var Grime = class {
+    constructor() {
+      this.width = 800;
+      this.height = 1e3;
+      this.frequency = 0.015;
+      this.intensity = 0.5;
+      this.data = new Float32Array(this.width * this.height);
+      for (let x2 = 0; x2 < this.width; x2++) {
+        for (let y3 = 0; y3 < this.height; y3++) {
+          const index = x2 + y3 * this.width;
+          const xCoord = x2 * this.frequency;
+          const yCoord = y3 * this.frequency;
+          const noiseValue = (import_perlin.default.noise.simplex2(
+            xCoord + import_perlin.default.noise.simplex2(xCoord, yCoord),
+            yCoord + import_perlin.default.noise.simplex2(xCoord, yCoord)
+          ) + 1) / 2;
+          const value = Math.max(Math.min(noiseValue * 1.2, 1) - 0.1, 0);
+          this.data[index] = value;
+        }
+      }
+    }
+    // 0 - 1
+    Sample(x2, y3) {
+      const pixelX = Math.floor(x2 * this.width);
+      const pixelY = Math.floor(y3 * this.height);
+      const index = pixelX + pixelY * this.width;
+      return this.data[index];
+    }
+  };
   var RoomTexture = class {
     constructor(canvas, palette) {
       this.canvas = canvas;
@@ -15788,6 +16415,8 @@
       this.rainMode = false;
       this.effectColorA = null;
       this.effectColorB = null;
+      this.water = null;
+      this.grime = null;
     }
     SetEffectColorA(effectColor) {
       this.effectColorA = effectColor;
@@ -15807,6 +16436,13 @@
       const palette_sky_i = indexOffset;
       const palette_fog_i = 3 + indexOffset;
       const palette_shortcut_i = 30 + indexOffset;
+      const palette_water_top_i = 12 + indexOffset;
+      const palette_water_bottom_i = 15 + indexOffset;
+      const palette_water_close_i = 18 + indexOffset;
+      const palette_water_far_i = 21 + indexOffset;
+      const palette_water_highlight_i = 24 + indexOffset;
+      const palette_grime_i = PALETTE_WIDTH * 3 + indexOffset;
+      const fog_intensity = (255 - palette[27 + indexOffset]) / 255;
       for (let x2 = 0; x2 < width; x2++) {
         for (let y3 = 0; y3 < height; y3++) {
           const pixel_i = (x2 + y3 * width) * 4;
@@ -15814,20 +16450,50 @@
           const red = source[pixel_i];
           const green = source[pixel_i + 1];
           const blue = source[pixel_i + 2];
-          if (red == 255 && green == 255 && blue == 255) {
+          const isSky = red == 255 && green == 255 && blue == 255;
+          const waterSample = this.water != null ? this.water.Sample(x2, height - y3) : 0;
+          const waterDepth = this.water != null ? waterSample - 1 + (this.water.front ? -4 : 0) : 0;
+          const depth = (red - 1) % 30;
+          if (waterSample > 1 && (depth > waterDepth || isSky)) {
+            const weight = (waterSample - 1) / 29;
+            dest[pixel_i] = InterpolateLinear(palette[palette_water_close_i], palette[palette_water_far_i], weight);
+            dest[pixel_i + 1] = InterpolateLinear(palette[palette_water_close_i + 1], palette[palette_water_far_i + 1], weight);
+            dest[pixel_i + 2] = InterpolateLinear(palette[palette_water_close_i + 2], palette[palette_water_far_i + 2], weight);
+            const highlight = this.water.SampleHighlight(x2);
+            const highlightIntensity = InterpolateLinear(0.5, 1 - fog_intensity, weight);
+            const highlightWeight = highlight * highlightIntensity;
+            dest[pixel_i] = InterpolateLinear(dest[pixel_i], palette[palette_water_highlight_i], highlightWeight);
+            dest[pixel_i + 1] = InterpolateLinear(dest[pixel_i + 1], palette[palette_water_highlight_i + 1], highlightWeight);
+            dest[pixel_i + 2] = InterpolateLinear(dest[pixel_i + 2], palette[palette_water_highlight_i + 2], highlightWeight);
+            continue;
+          }
+          if (waterSample == 1 && isSky) {
+            dest[pixel_i] = palette[palette_water_top_i];
+            dest[pixel_i + 1] = palette[palette_water_top_i + 1];
+            dest[pixel_i + 2] = palette[palette_water_top_i + 2];
+            continue;
+          }
+          if (isSky) {
             dest[pixel_i] = palette[palette_sky_i];
             dest[pixel_i + 1] = palette[palette_sky_i + 1];
             dest[pixel_i + 2] = palette[palette_sky_i + 2];
             continue;
           }
-          const depth = (red - 1) % 30;
+          if (waterSample == 1 && depth > waterDepth) {
+            const weight = depth / 29;
+            dest[pixel_i] = InterpolateLinear(palette[palette_water_bottom_i], palette[palette_water_top_i], weight);
+            dest[pixel_i + 1] = InterpolateLinear(palette[palette_water_bottom_i + 1], palette[palette_water_top_i + 1], weight);
+            dest[pixel_i + 2] = InterpolateLinear(palette[palette_water_bottom_i + 2], palette[palette_water_top_i + 2], weight);
+            continue;
+          }
           const shade = Math.floor((red - 1) / 30);
-          const fog_intensity = depth / 29 * (175 / 255);
+          const fog_weight = depth / 29 * fog_intensity;
           let palette_i;
           if (green == 8) {
             palette_i = palette_shortcut_i;
           } else {
-            palette_i = (depth + (starting_row - shade) * PALETTE_WIDTH) * 3;
+            const targetShade = this.rainMode && shade > 2 ? shade - 3 : shade;
+            palette_i = (depth + (starting_row - targetShade) * PALETTE_WIDTH) * 3;
           }
           let r8 = palette[palette_i];
           let g2 = palette[palette_i + 1];
@@ -15841,10 +16507,21 @@
             r8 = InterpolateLinear(r8, effectR, blue / 255);
             g2 = InterpolateLinear(g2, effectG, blue / 255);
             b3 = InterpolateLinear(b3, effectB, blue / 255);
+          } else if (green == 3) {
+            r8 = InterpolateLinear(r8, 255, blue / 255);
+            g2 = InterpolateLinear(g2, 255, blue / 255);
+            b3 = InterpolateLinear(b3, 255, blue / 255);
+          } else if (green == 4 && this.grime != null) {
+            const grime = (this.grime.Sample(x2 / width, y3 / height) + depth / 8) % 1;
+            const grimeIntensity = 0.2 * this.grime.intensity;
+            const grimePaletteIndex = palette_grime_i + Math.floor(grime * 32) * 3;
+            r8 = InterpolateLinear(r8, palette[grimePaletteIndex], grimeIntensity);
+            g2 = InterpolateLinear(g2, palette[grimePaletteIndex + 1], grimeIntensity);
+            b3 = InterpolateLinear(b3, palette[grimePaletteIndex + 2], grimeIntensity);
           }
-          dest[pixel_i] = InterpolateLinear(r8, palette[palette_fog_i], fog_intensity);
-          dest[pixel_i + 1] = InterpolateLinear(g2, palette[palette_fog_i + 1], fog_intensity);
-          dest[pixel_i + 2] = InterpolateLinear(b3, palette[palette_fog_i + 2], fog_intensity);
+          dest[pixel_i] = InterpolateLinear(r8, palette[palette_fog_i], fog_weight);
+          dest[pixel_i + 1] = InterpolateLinear(g2, palette[palette_fog_i + 1], fog_weight);
+          dest[pixel_i + 2] = InterpolateLinear(b3, palette[palette_fog_i + 2], fog_weight);
         }
       }
       this.ctx.putImageData(this.cachedImgData, 0, 0);
@@ -15895,11 +16572,37 @@
       this.data[index + 2] = rgb[2];
       this.changed = true;
     }
+    GetColorAtIndex(index) {
+      return [this.data[index], this.data[index + 1], this.data[index + 2]];
+    }
+    PredictRowIntoArray(offset3, intoArray) {
+      intoArray[0] = [this.data[offset3], this.data[offset3 + 1], this.data[offset3 + 2]];
+      intoArray[1] = [this.data[offset3 + 30], this.data[offset3 + 31], this.data[offset3 + 32]];
+      intoArray[2] = [this.data[offset3 + 54], this.data[offset3 + 55], this.data[offset3 + 56]];
+      intoArray[3] = [this.data[offset3 + 78], this.data[offset3 + 79], this.data[offset3 + 80]];
+    }
   };
   var ColorUI = class {
     constructor(name, eventCallback) {
       this.colorUI = document.querySelector("#" + name + "_colorPicker");
+      this.isMousedown = false;
       this.colorUI.addEventListener("input", eventCallback);
+      this.colorUI.addEventListener("mousedown", () => {
+        this.isMousedown = true;
+      });
+      this.colorUI.addEventListener("mouseup", () => {
+        this.isMousedown = false;
+      });
+      this.colorUI.addEventListener("mouseenter", () => {
+        app.hoveringColorUI = this;
+      });
+      this.colorUI.addEventListener("mouseleave", () => {
+        app.hoveringColorUI = null;
+        if (this.isMousedown) {
+          app.OnColorUIDragging(this);
+        }
+        this.isMousedown = false;
+      });
     }
     SetRGBValue(rgb) {
       this.colorUI.value = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
@@ -15909,9 +16612,9 @@
     }
   };
   var ColorUIsRow = class {
-    constructor(name, eventCallback) {
+    constructor(name, eventCallback, count = 4) {
       this.colorUIs = [];
-      for (let i9 = 1; i9 <= 4; i9++) {
+      for (let i9 = 1; i9 <= count; i9++) {
         this.colorUIs.push(new ColorUI(name + i9, eventCallback));
       }
     }
@@ -15943,6 +16646,14 @@
       this.upLitColorUIs = new ColorUIsRow("upU", OnPaletteInputChanged);
       this.middleLitColorUIs = new ColorUIsRow("middleU", OnPaletteInputChanged);
       this.downLitColorUIs = new ColorUIsRow("downU", OnPaletteInputChanged);
+      this.waterTopColorUI = new ColorUI("waterTop", OnPaletteInputChanged);
+      this.waterBottomColorUI = new ColorUI("waterBottom", OnPaletteInputChanged);
+      this.waterCloseColorUI = new ColorUI("waterClose", OnPaletteInputChanged);
+      this.waterFarColorUI = new ColorUI("waterFar", OnPaletteInputChanged);
+      this.waterHighlightColorUI = new ColorUI("waterHighlight", OnPaletteInputChanged);
+      this.grimeColorUIs = new ColorUIsRow("grime", OnPaletteInputChanged, 7);
+      this.fogIntensityUI = document.querySelector("#fogIntensity");
+      this.fogIntensityUI.addEventListener("input", OnPaletteInputChanged);
     }
     ReadIntoData(paletteData) {
       paletteData.skyColor = this.skyColorUI.GetRGBValue();
@@ -15953,6 +16664,13 @@
       paletteData.upLitColors = this.upLitColorUIs.GetRGBValues();
       paletteData.middleLitColors = this.middleLitColorUIs.GetRGBValues();
       paletteData.downLitColors = this.downLitColorUIs.GetRGBValues();
+      paletteData.waterTopColor = this.waterTopColorUI.GetRGBValue();
+      paletteData.waterBottomColor = this.waterBottomColorUI.GetRGBValue();
+      paletteData.waterCloseColor = this.waterCloseColorUI.GetRGBValue();
+      paletteData.waterFarColor = this.waterFarColorUI.GetRGBValue();
+      paletteData.waterHighlightColor = this.waterHighlightColorUI.GetRGBValue();
+      paletteData.grimeColors = this.grimeColorUIs.GetRGBValues();
+      paletteData.fogIntensity = this.fogIntensityUI.value;
     }
     ReadFromData(paletteData) {
       this.fogColorUI.SetRGBValue(paletteData.fogColor);
@@ -15963,6 +16681,13 @@
       this.upLitColorUIs.SetRGBValues(paletteData.upLitColors);
       this.middleLitColorUIs.SetRGBValues(paletteData.middleLitColors);
       this.downLitColorUIs.SetRGBValues(paletteData.downLitColors);
+      this.waterTopColorUI.SetRGBValue(paletteData.waterTopColor);
+      this.waterBottomColorUI.SetRGBValue(paletteData.waterBottomColor);
+      this.waterCloseColorUI.SetRGBValue(paletteData.waterCloseColor);
+      this.waterFarColorUI.SetRGBValue(paletteData.waterFarColor);
+      this.waterHighlightColorUI.SetRGBValue(paletteData.waterHighlightColor);
+      this.grimeColorUIs.SetRGBValues(paletteData.grimeColors);
+      this.fogIntensityUI.value = paletteData.fogIntensity;
     }
   };
   function OnPaletteInputChanged(e10) {
@@ -15979,16 +16704,60 @@
       this.upLitColors = [];
       this.middleLitColors = [];
       this.downLitColors = [];
+      this.waterTopColor = null;
+      this.waterBottomColor = null;
+      this.waterCloseColor = null;
+      this.waterFarColor = null;
+      this.waterHiglightColor = null;
+      this.grimeColors = [];
+      this.fogIntensity = 0;
     }
     CopyFromData(paletteData) {
-      this.skyColor = paletteData.skyColor;
-      this.fogColor = paletteData.fogColor;
-      this.upColors = paletteData.upColors;
-      this.middleColors = paletteData.middleColors;
-      this.downColors = paletteData.downColors;
-      this.upLitColors = paletteData.upLitColors;
-      this.middleLitColors = paletteData.middleLitColors;
-      this.downLitColors = paletteData.downLitColors;
+      this.skyColor = structuredClone(paletteData.skyColor);
+      this.fogColor = structuredClone(paletteData.fogColor);
+      this.upColors = structuredClone(paletteData.upColors);
+      this.middleColors = structuredClone(paletteData.middleColors);
+      this.downColors = structuredClone(paletteData.downColors);
+      this.upLitColors = structuredClone(paletteData.upLitColors);
+      this.middleLitColors = structuredClone(paletteData.middleLitColors);
+      this.downLitColors = structuredClone(paletteData.downLitColors);
+      this.waterTopColor = structuredClone(paletteData.waterTopColor);
+      this.waterBottomColor = structuredClone(paletteData.waterBottomColor);
+      this.waterCloseColor = structuredClone(paletteData.waterCloseColor);
+      this.waterFarColor = structuredClone(paletteData.waterFarColor);
+      this.waterHighlightColor = structuredClone(paletteData.waterHighlightColor);
+      this.grimeColors = structuredClone(paletteData.grimeColors);
+      this.fogIntensity = paletteData.fogIntensity;
+    }
+    PredictFromPalette(palette, rain) {
+      const indexOffset = rain == true ? PALETTE_WIDTH * 8 * 3 : 0;
+      const skyOffset = indexOffset;
+      const fogOffset = 3 + indexOffset;
+      const terrainOffset = PALETTE_WIDTH * 2 * 3 + indexOffset;
+      this.skyColor = [palette.data[skyOffset], palette.data[skyOffset + 1], palette.data[skyOffset + 2]];
+      this.fogColor = [palette.data[fogOffset], palette.data[fogOffset + 1], palette.data[fogOffset + 2]];
+      palette.PredictRowIntoArray(terrainOffset, this.upLitColors);
+      palette.PredictRowIntoArray(terrainOffset + PALETTE_WIDTH * 3, this.middleLitColors);
+      palette.PredictRowIntoArray(terrainOffset + PALETTE_WIDTH * 3 * 2, this.downLitColors);
+      palette.PredictRowIntoArray(terrainOffset + PALETTE_WIDTH * 3 * 3, this.upColors);
+      palette.PredictRowIntoArray(terrainOffset + PALETTE_WIDTH * 3 * 4, this.middleColors);
+      palette.PredictRowIntoArray(terrainOffset + PALETTE_WIDTH * 3 * 5, this.downColors);
+      this.waterTopColor = palette.GetColorAtIndex(PALETTE_WATER_TOP_INDEX + indexOffset);
+      this.waterBottomColor = palette.GetColorAtIndex(PALETTE_WATER_BOTTOM_INDEX + indexOffset);
+      this.waterFarColor = palette.GetColorAtIndex(PALETTE_WATER_FAR_INDEX + indexOffset);
+      this.waterCloseColor = palette.GetColorAtIndex(PALETTE_WATER_CLOSE_INDEX + indexOffset);
+      this.waterHighlightColor = palette.GetColorAtIndex(PALETTE_WATER_HIGHLIGHT_INDEX + indexOffset);
+      const grimeIndex = PALETTE_WIDTH * 3 + indexOffset;
+      this.grimeColors = [
+        palette.GetColorAtIndex(grimeIndex),
+        palette.GetColorAtIndex(grimeIndex + 15),
+        palette.GetColorAtIndex(grimeIndex + 30),
+        palette.GetColorAtIndex(grimeIndex + 45),
+        palette.GetColorAtIndex(grimeIndex + 63),
+        palette.GetColorAtIndex(grimeIndex + 78),
+        palette.GetColorAtIndex(grimeIndex + 93)
+      ];
+      this.fogIntensity = 255 - palette.data[27 + indexOffset];
     }
   };
   var PaletteSectionPainter = class {
@@ -16000,6 +16769,11 @@
       this.upLitPainter = new PaletteTerrainPainter(paletteData.upLitColors);
       this.middleLitPainter = new PaletteTerrainPainter(paletteData.middleLitColors);
       this.downLitPainter = new PaletteTerrainPainter(paletteData.downLitColors);
+      this.grimeRow = new RGBInterpolationMap();
+      this.grimeRow.blendMode = false;
+      for (let i9 = 0; i9 < paletteData.grimeColors.length; i9++) {
+        this.grimeRow.Add(paletteData.grimeColors[i9], i9 / (paletteData.grimeColors.length - 1));
+      }
     }
     Paint(palette, y3, useLit) {
       if (useLit) {
@@ -16017,6 +16791,17 @@
       const offset3 = y3 * PALETTE_WIDTH * 3;
       palette.ChangeColorAtIndex(PALETTE_SKY_INDEX + offset3, this.paletteData.skyColor);
       palette.ChangeColorAtIndex(PALETTE_FOG_INDEX + offset3, this.paletteData.fogColor);
+      palette.ChangeColorAtIndex(PALETTE_WATER_TOP_INDEX + offset3, this.paletteData.waterTopColor);
+      palette.ChangeColorAtIndex(PALETTE_WATER_BOTTOM_INDEX + offset3, this.paletteData.waterBottomColor);
+      palette.ChangeColorAtIndex(PALETTE_WATER_CLOSE_INDEX + offset3, this.paletteData.waterCloseColor);
+      palette.ChangeColorAtIndex(PALETTE_WATER_FAR_INDEX + offset3, this.paletteData.waterFarColor);
+      palette.ChangeColorAtIndex(PALETTE_WATER_HIGHLIGHT_INDEX + offset3, this.paletteData.waterHighlightColor);
+      const grimeOffset = PALETTE_WIDTH * 3 + offset3;
+      for (let i9 = 0; i9 < 32; i9++) {
+        palette.ChangeColorAtIndex(grimeOffset + i9 * 3, this.grimeRow.Get(i9 / 31));
+      }
+      const fogIntensity = 255 - this.paletteData.fogIntensity;
+      palette.ChangeColorAtIndex(27 + offset3, [fogIntensity, fogIntensity, fogIntensity]);
     }
   };
   var PaletteTexture = class {
@@ -16067,7 +16852,7 @@
       const text = document.createElement("p");
       const text2 = document.createElement("p");
       const selectLocal = new SelectUI(["All", "Terrain", "Unlit", "Lit"], FX.sectionLocal);
-      const selectSection = new SelectUI(["All", "Normal", "Rain"], FX.sectionSection);
+      const selectSection = new SelectUI(["Both", "Normal", "Rain"], FX.sectionSection);
       subDiv.classList.add("rowDiv");
       text.textContent = "Section";
       text.classList.add("configP");
@@ -16134,7 +16919,7 @@
       this.name = "Effect";
       this.disabled = false;
       this.sectionLocal = "terrain";
-      this.sectionSection = "all";
+      this.sectionSection = "both";
     }
     SetValue(key, value) {
       this[key] = value;
@@ -16147,10 +16932,12 @@
       if (this.sectionSection == "normal" && pixelIndex >= 8 * 32) return false;
       if (this.sectionSection == "rain" && pixelIndex < 8 * 32) return false;
       const localI = pixelIndex % (8 * 32);
-      if (localI > 13 && localI < 32) return false;
-      if (this.sectionLocal == "terrain" && (localI < 2 * 32 || localI % 32 > 29)) return false;
-      if (this.sectionLocal == "unlit" && (localI < 5 * 32 || localI % 32 > 29)) return false;
-      if (this.sectionLocal == "lit" && (localI < 2 * 32 || localI >= 5 * 32 || localI % 32 > 29)) return false;
+      if (localI > 1 && localI < 4) return false;
+      if (localI > 8 && localI < 32) return false;
+      if (localI > 64 && localI % 32 > 29) return false;
+      if (this.sectionLocal == "terrain" && localI < 2 * 32) return false;
+      if (this.sectionLocal == "unlit" && localI < 5 * 32) return false;
+      if (this.sectionLocal == "lit" && (localI < 2 * 32 || localI >= 5 * 32)) return false;
       return true;
     }
   };
@@ -16342,30 +17129,41 @@
       }
     }
   };
-  var EffectColorGroupUI = class {
-    constructor(div, effectColorGroup, clickCallback) {
-      this.div = div;
-      for (let i9 = 0; i9 < effectColorGroup.effectColors.length; i9++) {
-        const effectColor = effectColorGroup.effectColors[i9];
-        const button = document.createElement("button");
-        button.classList.add("colorBtn");
-        button.textContent = i9;
-        const startHex = RGBToHex([effectColor.data[0], effectColor.data[1], effectColor.data[2]]);
-        const endHex = RGBToHex([effectColor.data[3], effectColor.data[4], effectColor.data[5]]);
-        button.style.background = `linear-gradient(to right, ${startHex}, ${endHex})`;
-        button.style.backgroundRepeat = "no-repeat";
-        button.addEventListener("click", () => {
-          clickCallback(effectColor);
-        });
-        div.appendChild(button);
-      }
+  var EffectColorInputs = class {
+    constructor(element, effectGroup, defaultIndex, changedCallback) {
+      this.element = element;
+      this.effectGroup = effectGroup;
+      this.selectedIndex = defaultIndex;
+      this.changedCallback = changedCallback;
+      this.previous = element.querySelector('[name="previous"]');
+      this.input = element.querySelector('[name="input"]');
+      this.next = element.querySelector('[name="next"]');
+      this.input.addEventListener("input", () => {
+        const index = Number.isFinite(Number.parseInt(this.input.value)) ? Number.parseInt(this.input.value) : 0;
+        const indexClamped = Math.max(Math.min(index, this.effectGroup.effectColors.length - 1), 0);
+        this.selectedIndex = indexClamped;
+        changedCallback(this.effectGroup.effectColors[indexClamped]);
+      });
+      this.next.addEventListener("click", () => {
+        this.selectedIndex = (this.selectedIndex + 1) % this.effectGroup.effectColors.length;
+        this.input.value = this.selectedIndex;
+        changedCallback(this.effectGroup.effectColors[this.selectedIndex]);
+      });
+      this.previous.addEventListener("click", () => {
+        this.selectedIndex = this.selectedIndex - 1;
+        if (this.selectedIndex < 0) {
+          this.selectedIndex = this.effectGroup.effectColors.length - 1;
+        }
+        this.input.value = this.selectedIndex;
+        changedCallback(this.effectGroup.effectColors[this.selectedIndex]);
+      });
+      this.input.value = defaultIndex;
     }
   };
   var App = class {
     constructor() {
       this.roomCanvasUI = document.createElement("canvas");
-      this.roomCanvasUI.style.width = "1400px";
-      this.roomCanvasUI.style.height = "800px";
+      this.roomCanvasUI.classList.add("imgFit");
       canvasDiv.appendChild(this.roomCanvasUI);
       this.instructionsUI = document.querySelector("#instructions");
       this.paletteCanvasUI = document.querySelector("#paletteCanvas");
@@ -16376,8 +17174,10 @@
       this.copyToRainUI = document.querySelector("#copyToRainBtn");
       this.editEffectUI = document.querySelector("#editEffectDiv");
       this.effectsTabUI = document.querySelector("#effectsTab");
-      this.effectColorsAUI = document.querySelector("#effectColorsA");
-      this.effectColorsBUI = document.querySelector("#effectColorsB");
+      this.waterSwitchUI = document.querySelector("#waterSwitch");
+      this.waterFrontSwitchUI = document.querySelector("#waterFrontSwitch");
+      this.waterHeightUI = document.querySelector("#waterHeight");
+      this.grimeIntensityUI = document.querySelector("#grimeIntensity");
       this.paletteInputs = new PaletteInputs();
       this.normalPaletteData = new PaletteInputData();
       this.rainPaletteData = new PaletteInputData();
@@ -16390,13 +17190,72 @@
       this.effectColorGroup = new EffectColorGroup();
       this.showingEffectPanel = null;
       this.viewingSection = null;
+      this.water = new Water();
+      this.grime = new Grime();
+      this.draggingColorUI = null;
+      this.draggingColorVisual = null;
+      this.hoveringColorUI = null;
+      this.effectColorAUI = new EffectColorInputs(document.querySelector("#effectColorA"), this.effectColorGroup, 0, (effectColor) => {
+        this.roomTexture.effectColorA = effectColor;
+        this.roomTexture.BakeRoomAndShow();
+      });
+      this.effectColorBUI = new EffectColorInputs(document.querySelector("#effectColorB"), this.effectColorGroup, 3, (effectColor) => {
+        this.roomTexture.effectColorB = effectColor;
+        this.roomTexture.BakeRoomAndShow();
+      });
+      this.waterSwitchUI.addEventListener("change", () => {
+        if (this.waterSwitchUI.checked) {
+          this.roomTexture.water = this.water;
+        } else {
+          this.roomTexture.water = null;
+        }
+        this.roomTexture.BakeRoomAndShow();
+      });
+      this.waterFrontSwitchUI.addEventListener("change", () => {
+        this.water.front = this.waterFrontSwitchUI.checked;
+        this.roomTexture.BakeRoomAndShow();
+      });
+      this.waterHeightUI.value = this.water.height;
+      this.waterHeightUI.addEventListener("input", () => {
+        this.water.ChangeHeight(this.waterHeightUI.value);
+        this.roomTexture.BakeRoomAndShow();
+      });
+      this.grimeIntensityUI.value = this.grime.intensity * this.grimeIntensityUI.max;
+      this.grimeIntensityUI.addEventListener("input", () => {
+        this.grime.intensity = this.grimeIntensityUI.value / this.grimeIntensityUI.max;
+        this.roomTexture.BakeRoomAndShow();
+      });
+      this.paletteCanvasUI.addEventListener("click", () => {
+        const a4 = document.createElement("a");
+        this.paletteCanvasUI.toBlob((blob) => {
+          const url = URL.createObjectURL(blob);
+          a4.href = url;
+          a4.download = "palette.png";
+          a4.click();
+        });
+      });
       this.Load();
     }
     async Load() {
-      this.litSwitchUI.addEventListener("change", OnLitSwitchChanged);
       this.paletteTabUI.addEventListener("wa-tab-show", OnPaletteTabSwitched);
       this.copyToRainUI.addEventListener("click", OnCopyToRainClicked);
       this.effectsDropUI.addEventListener("wa-select", OnEffectSelected);
+      document.addEventListener("mouseup", () => {
+        if (this.draggingColorUI && this.hoveringColorUI) {
+          this.hoveringColorUI.SetRGBValue(this.draggingColorUI.GetRGBValue());
+          requestAnimationFrame(OnPaletteInputChanged);
+        }
+        if (this.draggingColorVisual) {
+          this.draggingColorVisual.remove();
+        }
+        this.draggingColorUI = null;
+      });
+      document.addEventListener("mousemove", (e10) => {
+        if (this.draggingColorVisual) {
+          this.draggingColorVisual.style.left = e10.clientX + 4;
+          this.draggingColorVisual.style.top = e10.clientY + 4;
+        }
+      });
       mainDiv.addEventListener("dragover", function(e10) {
         e10.preventDefault();
         e10.dataTransfer.dropEffect = "copy";
@@ -16408,36 +17267,33 @@
       const effectColorsBlob = await ImportedImageToBlob(effectcolors_default);
       const paletteInitBitmap = await createImageBitmap(paletteInitBlob);
       const effectColorsBitmap = await createImageBitmap(effectColorsBlob);
-      this.palette.LoadFromBitmap(paletteInitBitmap);
+      this.LoadPaletteFromBitmap(paletteInitBitmap);
       this.effectColorGroup.LoadFromBitmap(effectColorsBitmap);
-      this.effectColorAGroupUI = new EffectColorGroupUI(this.effectColorsAUI, this.effectColorGroup, (effectColor) => {
-        this.roomTexture.SetEffectColorA(effectColor);
-        this.roomTexture.BakeRoomAndShow();
-      });
-      this.effectColorBGroupUI = new EffectColorGroupUI(this.effectColorsBUI, this.effectColorGroup, (effectColor) => {
-        this.roomTexture.SetEffectColorB(effectColor);
-        this.roomTexture.BakeRoomAndShow();
-      });
       this.roomTexture.SetEffectColorA(this.effectColorGroup.effectColors[0]);
       this.roomTexture.SetEffectColorB(this.effectColorGroup.effectColors[3]);
-      this.UpdateColorPalette();
+      this.roomTexture.grime = this.grime;
       this.UpdateColorUIs();
       this.SwitchPaletteTab("normal");
       requestAnimationFrame(OnUpdate);
     }
+    OnColorUIDragging(colorUI) {
+      this.draggingColorUI = colorUI;
+      const div = document.createElement("div");
+      div.classList.add("draggingColor");
+      div.style.background = colorUI.colorUI.value;
+      mainDiv.appendChild(div);
+      this.draggingColorVisual = div;
+    }
     UpdateColorPalette() {
       const normalPainter = new PaletteSectionPainter(this.normalPaletteData);
       const rainPainter = new PaletteSectionPainter(this.rainPaletteData);
-      normalPainter.Paint(this.palette, 0, this.litSwitchUI.checked);
-      rainPainter.Paint(this.palette, 8, this.litSwitchUI.checked);
+      normalPainter.Paint(this.palette, 0, true);
+      rainPainter.Paint(this.palette, 8, true);
       this.postProcessedPalette.CopyFromPalette(this.palette);
       this.effects.ApplyEffects(this.postProcessedPalette);
       this.paletteTexture.LoadFromPalette(this.postProcessedPalette);
     }
     UpdateColorUIs() {
-      this.paletteInputs.upLitColorUIs.SetDisabled(!this.litSwitchUI.checked);
-      this.paletteInputs.middleLitColorUIs.SetDisabled(!this.litSwitchUI.checked);
-      this.paletteInputs.downLitColorUIs.SetDisabled(!this.litSwitchUI.checked);
     }
     SwitchPaletteTab(name) {
       if (name == "normal") {
@@ -16452,6 +17308,13 @@
         this.viewingSection = "rain";
       }
       this.paletteInputs.ReadFromData(this.paletteData);
+      this.UpdateColorPalette();
+    }
+    LoadPaletteFromBitmap(imgBitmap) {
+      this.palette.LoadFromBitmap(imgBitmap);
+      this.normalPaletteData.PredictFromPalette(app.palette, false);
+      this.rainPaletteData.PredictFromPalette(app.palette, true);
+      this.SwitchPaletteTab(app.viewingSection);
       this.UpdateColorPalette();
     }
     SelectEffect(effect) {
@@ -16471,10 +17334,6 @@
   };
   function OnEffectSelected(e10) {
     const effect = app.effects.AddEffect(e10.detail.item.value);
-    app.UpdateColorPalette();
-  }
-  function OnLitSwitchChanged(e10) {
-    app.UpdateColorUIs();
     app.UpdateColorPalette();
   }
   function OnPaletteTabSwitched(e10) {
@@ -16591,15 +17450,12 @@
     const b3 = parseInt(hex.slice(4, 6), 16);
     return [r8, g2, b3];
   }
-  function RGBToHex(rgb) {
-    return `#${rgb[0].toString(16).padStart(2, "0")}${rgb[1].toString(16).padStart(2, "0")}${rgb[2].toString(16).padStart(2, "0")}`;
-  }
   var PaletteTerrainPainter = class {
     constructor(rgbs) {
       this.map = new RGBInterpolationMap();
       this.map.Add(rgbs[0], 0);
-      this.map.Add(rgbs[1], 1 / 3);
-      this.map.Add(rgbs[2], 2 / 3);
+      this.map.Add(rgbs[1], 0.44);
+      this.map.Add(rgbs[2], 0.58);
       this.map.Add(rgbs[3], 4 / 5);
     }
     Paint(palette, y3) {
@@ -16615,8 +17471,7 @@
       try {
         const imgBitmap = await createImageBitmap(file);
         if (imgBitmap.width == 32 && imgBitmap.height == 16) {
-          app.palette.LoadFromBitmap(imgBitmap);
-          app.UpdateColorPalette();
+          app.LoadPaletteFromBitmap(imgBitmap);
         } else {
           app.roomTexture.LoadFromBitmap(imgBitmap);
           app.instructionsUI.style.display = "none";
